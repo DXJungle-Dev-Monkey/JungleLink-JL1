@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="216" viewBox="0 0 1120 216">
+<title>JungleLink JL1 — DX Jungle / Dev-Monkey</title>
+<rect width="1120" height="216" rx="14" fill="#081f1c"/>
+<g font-family="monospace" font-size="17" letter-spacing="3" fill="#a5ef69">
+<text x="44" y="46">DX JUNGLE / DEV-MONKEY</text>
+<text x="44" y="178" fill="#cee0d5">RADIO MESSAGING     /     BROADCAST PROFILE</text>
+</g>
+<text x="38" y="131" font-family="Arial, sans-serif" font-weight="bold" letter-spacing="-3" font-size="84" fill="#f3f6eb">JungleLink <tspan fill="#a5ef69">JL1</tspan></text>
+<g stroke="#24534a" fill="none">
+<path d="M673 49H1072M673 109H1072M673 169H1072M733 30V186M873 30V186M1013 30V186"/>
+</g>
+<path d="M673 109h38l9 -12 12 28 14 -49 15 68 13 -35h29l14 -45 15 94 15 -49h12l14 -79 16 153 15 -110 15 62 12 -26h28l12 -29 14 66 13 -54 12 17h62" stroke="#a5ef69" fill="none" stroke-width="4" stroke-linejoin="round"/>
+</svg>
