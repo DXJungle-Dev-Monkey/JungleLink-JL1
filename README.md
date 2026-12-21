@@ -14,9 +14,12 @@ Try [JungleLink Studio at DX Jungle](https://dxjungle.nl/tech/junglelink-studio.
 
 ## What JL1 can do today
 
+**The JL1 Studio protocol is not limited to 64 ASCII characters or unacknowledged broadcasts.** Studio supports UTF-8 CHAT messages up to 4096 bytes (up to 180 bytes per fragment, 24 fragments maximum; the UI composer allows 1000 characters), optional directed ACK and up to 8 automatic retransmissions per missing fragment. The separate handheld/Python broadcast profile is limited to 64 printable ASCII characters and has no ACK or automatic retransmission.
+
 | Feature | JungleLink Studio (PC/browser) | Monkey Talkie 950 Pro JL1 Edition |
 | --- | --- | --- |
 | Broadcast CHAT | TX / RX, UTF-8, fragmentation | TX / RX, short ASCII text |
+| Message size | Up to 4096 UTF-8 bytes; 180 bytes per fragment; UI limit 1000 characters | Up to 64 printable ASCII characters for TX |
 | CQ / QRV | CQ and chat announcements | CQ and QRV voice-request template |
 | HELLO / Beacon | Manual HELLO; optional periodic Beacon | HELLO RX display |
 | Directed CHAT | TX / RX, optional ACK | RX display only; no directed TX |
