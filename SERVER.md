@@ -1,6 +1,6 @@
 # JungleLink Studio — Server, Ping, Beacon and Repeater
 
-JungleLink's optional server mode runs inside the active Studio browser tab, not on a separate internet server. It can make a PC/radio combination a listening and responding JL1 station. Features share the ordinary version-1 radio frame types and can be used without creating a connected session first.
+[JungleLink Studio](https://dxjungle.nl/tech/junglelink-studio.html) is part of [DX Jungle](https://dxjungle.nl), home of the JL1 protocol. JungleLink's optional server mode runs inside the active Studio browser tab, not on a separate internet server. It can make a PC/radio combination a listening and responding JL1 station. Features share the ordinary version-1 radio frame types and can be used without creating a connected session first.
 
 ## Quick start
 
@@ -40,7 +40,7 @@ Studio accepts requests addressed to its active TX identity, profile callsign or
 - At most one Ping reply is admitted every 10 seconds globally and once per sender every 30 seconds; sender history is bounded to 200 entries and expires after 10 minutes.
 - The reply waits for the configured quiet interval after the last decoded radio packet. Release manual PTT immediately after sending Ping. Studio cannot detect when a remote operator actually released PTT; this is a decoded-packet delay, not carrier sensing.
 - The requesting UI marks no reply after roughly 30 seconds. This does **not** prove that the target station is offline: it may have auto-reply disabled, be busy, have different addressing, poor audio or insufficient signal.
-- The current handheld JL1 Tool does not send PONG. Use two Studio/radio stations to exercise Ping/Pong.
+- The handheld JL1 Edition does not send PONG (it does auto-ACK directed chat). Use two Studio/radio stations to exercise Ping/Pong.
 
 See [PING and PONG on the wire](PROTOCOL.md#ping--pong).
 
@@ -48,7 +48,7 @@ See [PING and PONG on the wire](PROTOCOL.md#ping--pong).
 
 Periodic identification is enabled by selecting **Ping reply + Beacon**. Beacon is a standard broadcast HELLO frame, not a new type.
 
-A listening station receives the transmitter identity, locator, capability bits and maximum fragment size plus the text `JungleLink beacon`. The current handheld displays the HELLO information text as an announcement; Studio adds the sender/grid to its heard-station activity.
+A listening station receives the transmitter identity, locator, capability bits and maximum fragment size plus the text `JungleLink beacon`. The handheld logs the HELLO in its event log; Studio adds the sender/grid to its heard-station activity. Chat and CQ text likewise carries callsign and grid by convention — see [PROTOCOL.md](PROTOCOL.md#callsign-and-grid-inside-the-message-text) — so heard stations can be reported and distances calculated from the message text itself.
 
 A first scheduled beacon follows the configured interval (1–60 minutes; 5 by default). Studio skips a due transmission if TX/PTT or the queue is busy, a session or outbound message is active, or a packet was just received (within 5 seconds). Missed intervals are never sent as a batch later. No acknowledgement or delivery claim is made.
 
@@ -102,6 +102,7 @@ A one-fragment-at-a-time half-duplex TX window allows a receiving Studio to retu
 - Active RX, visible tab, valid signed-in profile and appropriate radio setup are required. Hidden pages suspend server operation; stopping RX or using Stop TX disarms it. A page refresh requires deliberate re-arming.
 - RX can continue on a different device from the TX audio path where configured, but delayed packet-based replies cannot guarantee a clear RF channel.
 - Verify PTT lead-in, return to receive, levels and selectivity with a second station before leaving the station in server mode.
-- This guide describes the feature-branch implementation on 21 December 2026. It is not a claim of unattended service availability or universal RF compatibility.
+- This guide describes the feature-branch implementation as of 22 December 2026. It is not a claim of unattended service availability or universal RF compatibility. The JungleBBS gateway (logging in to the BBS over radio) is a documented concept, not implemented; beacons beyond Studio HELLO and heard-list distance/reporting are planned.
 
 [Back to overview](README.md) · [Wire format](PROTOCOL.md) · [Radio setup](hardware/README.md)
+

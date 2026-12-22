@@ -25,9 +25,11 @@ that band. The IC-7300 settings above apply to its own supported bands.
 
 ## Handheld JL1 Edition
 
-The Monkey Talkie 950 Pro JL1 Edition baseline uses simplex FM. Open **JL1 Tool** (menu 0-3-9), or enable its background decoder on slot C (menu 0-4-7). The default JL1 frequency in this firmware is 434.750 MHz; this is an editable firmware preset, not a universal calling frequency or permission to transmit.
+The Monkey Talkie 950 Pro JL1 Edition (v1.0.9 in the DX Jungle [web flasher](https://dxjungle-dev-monkey.github.io/Monkey-Talkie-950-Pro/), beside pinned Stable v1.0.5) runs JL1 as a background decoder on slot C, like the P2000 pager: enable it with menu 0-4-7 and slot C parks on the JL1 frequency, speaker muted, raw audio to the decoder, while the radio stays a normal handheld. P2000 FLEX is the default decoder on fresh setups; JL1 and the pager share slot C, so one runs at a time. The default JL1 frequency is 434.750 MHz FM; this is an editable firmware preset, not a universal calling frequency or permission to transmit. The frequency can be set anywhere the radio transmits (18–64 MHz including 11 m, 10 m and 6 m, 136–174, 200–260, 400–520 MHz; 29.600 MHz 10 m preset at menu 0-4-7-5), and menu 0-4-7-6 opens receive-only HF decoding across the full HF range, like SSTV reception. Below 64 MHz transmit power starts Low; a stock whip is not an 11/10/6 m antenna, so use a real antenna for those bands.
 
-The PTT menu offers Event log, Free text, CQ and QRV voice. For compatibility with other JL1 stations, send short printable ASCII broadcasts (maximum 64 characters). The decoder logs received CHAT, CQ and HELLO. Long/fragmented/direct text may appear as a preview or labelled fragment; no portable sessions, ACK, automatic Ping/Pong or RP relay are implemented in this baseline.
+The PTT menu offers Event log, Free text, CQ and Quick Send (16 templates with your callsign prepended, persistent favourite sent directly with PTT). Directed messages to your callsign are auto-ACKed, also in the background; broadcasts never are. Send location (menu 0-4-7-7: Off / Grid / Grid+GPS, default Off) appends your grid, and optionally GPS coordinates, per the [text convention](../PROTOCOL.md#callsign-and-grid-inside-the-message-text). For compatibility with other JL1 stations, send short printable ASCII broadcasts (maximum 64 characters). The decoder logs received CHAT, CQ and HELLO with full text (up to 256 characters); long/fragmented text appears per labelled fragment. No portable sessions, automatic Ping/Pong or RP relay on the handheld.
+
+Flashing: the web flasher offers the catalogue builds and a local `.ffw` picker for test builds, and can recover an interrupted update (layout 255) by reinstalling the same file; settings and calibration are never written.
 
 See the [public handheld source](https://github.com/DXJungle-Dev-Monkey/Monkey-Talkie-950-Pro/blob/92741a02f190da98b237ee654ae37ad56b61ed20/crates/ferrite-app/src/screens/jl1.rs).
 
@@ -39,3 +41,4 @@ See the [public handheld source](https://github.com/DXJungle-Dev-Monkey/Monkey-T
 - Use different TX identities for separate stations (for example Studio 19PD12 and handheld PD1TWO). When testing Ping/ACK/Repeater, release PTT and allow sufficient turnaround time.
 
 [Server and repeater operating guide](../SERVER.md) · [Protocol](../PROTOCOL.md)
+
