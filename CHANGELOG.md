@@ -6,7 +6,8 @@
 - PROTOCOL.md: full callsign-and-grid text convention specified (CQ/message formats, grid primary with optional GPS coordinates, opt-in default off, parsing rules, PSK Reporter / heard-beacon distance rationale, no wire change).
 - Handheld profile brought current: background decoder on slot C, PTT menu with Quick Send 16 templates and favourite, auto-ACK for directed messages, full 256-character event-log text, JL1 frequency anywhere the radio transmits (18–64 incl. 11/10/6 m, 136–174, 200–260, 400–520 MHz), HF receive-only, Send location Off/Grid/Grid+GPS, P2000 FLEX default on fresh setups.
 - Web flasher noted: catalogue Stable/JL1 Edition, local `.ffw` test-build picker, interrupted-update (layout 255) recovery.
-- BBS gateway remains a documented concept, not implemented; beacons and heard-list distance/reporting planned.
+- PSK Reporter reporting confirmed working: JungleLink Studio reports heard JL1 stations as mode JL1 using the callsign+grid convention; first confirmed spot 22 December 2026, monitor 19PD12 (JO31BG) on 27.250 MHz (11 m) hearing 19PD01, live on the PSK Reporter map. Handhelds do not report directly (no internet); the hearing Studio/gateway station reports.
+- BBS gateway remains a documented concept, not implemented; beacons and heard-beacon distance/bearing planned.
 - No wire-version, modem or Python code changes.
 
 ## Unreleased

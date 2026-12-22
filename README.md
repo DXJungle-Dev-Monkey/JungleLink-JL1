@@ -66,7 +66,9 @@ PD1TWO QRV VOICE JO22NC
 
 Callsign first, Maidenhead grid last, GPS coordinates as an optional, more precise extra. Location is **opt-in and off by default** in every implementation.
 
-Why in the text, when the frame header already carries the sender? Because heard lists, event logs and exports store message text. PSK Reporter-style reporting needs the callsign and grid of every station heard; distance and bearing between heard beacons need the grid from both ends. In the text, that identity survives storage, forwarding and export — readable by old clients, parseable by new ones. A UI may suppress system information and show messages only; the data stays in the message, available for heard lists, distance calculation and reporting whether the screen shows it or not.
+Why in the text, when the frame header already carries the sender? Because heard lists, event logs and exports store message text. PSK Reporter reporting needs the callsign and grid of every station heard; distance and bearing between heard beacons need the grid from both ends. In the text, that identity survives storage, forwarding and export — readable by old clients, parseable by new ones. A UI may suppress system information and show messages only; the data stays in the message, available for heard lists, distance calculation and reporting whether the screen shows it or not.
+
+**PSK Reporter reporting works.** JungleLink Studio reports heard JL1 stations to [PSK Reporter](https://pskreporter.info) as mode **JL1**, using the callsign and grid from this convention, and the spots appear live on the PSK Reporter map. First confirmed spot, 22 December 2026: monitor **19PD12** (JO31BG) on 27.250 MHz (11 m), software DXJUNGLE.NL, heard **19PD01** — shown as an active JL1 monitor on 11 m. The handheld itself does not report directly (it has no internet connection); reporting is done by the Studio/gateway station that hears it. Distance and bearing between heard beacons remain planned.
 
 ## The modem in one paragraph
 
@@ -110,11 +112,11 @@ JL1 is built to be implemented by others. If you write a client — web, Android
 
 ## Status and roadmap
 
-**Proven on hardware:** Monkey Talkie TX/RX, background decoding, Quick Send, directed auto-ACK, full event-log text, P2000-default behaviour, flashing via the web flasher including interrupted-update recovery.
+**Proven on hardware / live:** PSK Reporter spots for mode JL1 via Studio (19PD12 hearing 19PD01 on 27.250 MHz, 22 December 2026); Monkey Talkie TX/RX, background decoding, Quick Send, directed auto-ACK, full event-log text, P2000-default behaviour, flashing via the web flasher including interrupted-update recovery.
 
 **In test now:** Studio staging and two-station on-air tests; JL1 on 11 m/10 m and HF SSB reception; grid/GPS location sending; JL1 Chat installation and acoustic operation.
 
-**Planned, in order:** finish Studio on-air verification → JungleBBS gateway (log in to the BBS over radio under your own DX Jungle name; concept documented, not implemented) → beacons → heard-list grid parsing with distance/bearing and PSK Reporter-style reporting → Bluetooth companion between JL1 Chat and the Monkey Talkie.
+**Planned, in order:** finish Studio on-air verification → JungleBBS gateway (log in to the BBS over radio under your own DX Jungle name; concept documented, not implemented) → beacons → heard-list grid parsing with distance/bearing between heard beacons → Bluetooth companion between JL1 Chat and the Monkey Talkie.
 
 JL1 is experimental. Frequencies, presets and defaults in the clients are starting points, not allocations or permissions: listen first, and transmit only where your licence and local rules allow. Automatic transmissions need an appropriate setup and operator supervision.
 
