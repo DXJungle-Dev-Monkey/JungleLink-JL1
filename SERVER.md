@@ -65,10 +65,10 @@ PD1TWO > * : bier
 A PC Studio with TX identity 19PD12, RX on and Repeater enabled waits for the selected delay and may send:
 
 ```text
-19PD12 > * : RP -- PD1TWO: bier
+19PD12 > * : RP:bier
 ```
 
-Listening stations see the repeater as the radio sender and retain the original sender in the message text. A second repeater must not forward messages beginning with the RP prefix.
+Listening stations see the repeater as the radio sender. The compact form no longer inserts the original sender; the original message text follows RP:. A second repeater must not forward either RP: or legacy RP -- messages. Neither prefix supplies the repeater’s own location for PSK Reporter.
 
 ### Eligibility and limits
 
@@ -88,7 +88,7 @@ If your message appears in RX but no repeated message is sent:
 1. Check that the **Repeater** box was enabled and **Apply** selected.
 2. Confirm active RX, visible tab, valid profile, and distinct TX identities.
 3. Send a new short CHAT; waiting at least 5 seconds between accepted repeats avoids the rate limit. Sending the same text from the same source again within 10 minutes can be suppressed.
-4. Check for an `RP --` prefix, busy/paused TX, a queued response, audio/PTT errors or an expired delay. For speaker/manual PTT, Studio plays audio but cannot automatically key the physical radio.
+4. Check for an `RP:` or legacy `RP --` prefix, busy/paused TX, a queued response, audio/PTT errors or an expired delay. With CAT PTT Off, Studio sends a [VOX lead-in sweep](docs/VOX-LEAD-V1.md) before data through the selected output. The radio must have VOX enabled for automatic keying; Manual PTT still needs the operator.
 
 ## Chat acknowledgements and Connect
 
@@ -102,7 +102,7 @@ A one-fragment-at-a-time half-duplex TX window allows a receiving Studio to retu
 - Active RX, visible tab, valid signed-in profile and appropriate radio setup are required. Hidden pages suspend server operation; stopping RX or using Stop TX disarms it. A page refresh requires deliberate re-arming.
 - RX can continue on a different device from the TX audio path where configured, but delayed packet-based replies cannot guarantee a clear RF channel.
 - Verify PTT lead-in, return to receive, levels and selectivity with a second station before leaving the station in server mode.
-- This guide describes the feature-branch implementation as of 22 December 2026. It is not a claim of unattended service availability or universal RF compatibility. The JungleBBS gateway (logging in to the BBS over radio) is a documented concept, not implemented; beacons beyond Studio HELLO and heard-list distance/reporting are planned.
+- This guide describes the experimental Studio feature branch and the linked implementation handoff. It is not a claim of unattended service availability or universal RF compatibility. The first [public JungleBBS room gateway](docs/PUBLIC-BBS-V1.md) is implemented in Studio staging with verified account grants. Native clients, private radio mail, offline store/forward, beacons beyond Studio HELLO and heard-list distance/reporting remain planned.
 
 [Back to overview](README.md) · [Wire format](PROTOCOL.md) · [Radio setup](hardware/README.md)
 
