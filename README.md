@@ -108,7 +108,14 @@ JL1 is built to be implemented by others. If you write a client — web, Android
 - **Wire version 1** frame format, modem parameters and payload layouts: [PROTOCOL.md](PROTOCOL.md).
 - **Text convention:** callsign first, grid last, GPS optional, location opt-in and off by default, parsing rules that never reject a message for a missing grid. Same formats everywhere, so a station heard by the web tool, a phone and a handheld yields the same callsign, grid, distance and report.
 - **Handheld profile:** short printable-ASCII broadcasts, directed auto-ACK, no sessions — the interoperable subset every client should at minimum understand.
-- **Honesty rules:** identity is a claim, not authentication; CRC detects corruption, not spoofing; received text is never executed as a command. The planned BBS gateway will authenticate separately; its frame types are reserved and must be ignored until specified.
+- **Honesty rules:** identity is a claim, not authentication; CRC detects corruption, not spoofing; received text is never executed as a command. The optional public BBS profile authenticates separately; [its experimental contract](docs/PUBLIC-BBS-V1.md) is implemented in Studio staging. Clients without that adapter still ignore those types.
+
+
+## Studio → Android implementation handoff
+
+The next JL1 Chat build can use the [public BBS + VOX build plan](docs/STUDIO-ANDROID-HANDOFF.md), [public BBS wire/HTTP contract](docs/PUBLIC-BBS-V1.md) and [VOX sample algorithm](docs/VOX-LEAD-V1.md). Studio implements the public room in staging; native Android BBS is **not implemented by this documentation update**. Private radio mail and offline store/forward remain future work.
+
+Shared [public fixtures](docs/fixtures/studio-handoff-v1.json), an [executable VOX reference](examples/vox-lead-reference.mjs) and offline Python/Node validators let another implementation check exact samples, fragmented B/C messages and D ACKs without a radio or real account. Documentation is based on Studio commit `bd1b5d743bd2c3bd1684df4c09b55b3c1af85064`.
 
 ## Status and roadmap
 
@@ -116,7 +123,7 @@ JL1 is built to be implemented by others. If you write a client — web, Android
 
 **In test now:** Studio staging and two-station on-air tests; JL1 on 11 m/10 m and HF SSB reception; grid/GPS location sending; JL1 Chat installation and acoustic operation.
 
-**Planned, in order:** finish Studio on-air verification → JungleBBS gateway (log in to the BBS over radio under your own DX Jungle name; concept documented, not implemented) → beacons → heard-list grid parsing with distance/bearing between heard beacons → Bluetooth companion between JL1 Chat and the Monkey Talkie.
+**Planned, in order:** finish Studio on-air verification → native public JungleBBS clients (Studio staging now has a public-room gateway; app/firmware and on-air validation remain pending) → beacons → heard-list grid parsing with distance/bearing between heard beacons → Bluetooth companion between JL1 Chat and the Monkey Talkie.
 
 JL1 is experimental. Frequencies, presets and defaults in the clients are starting points, not allocations or permissions: listen first, and transmit only where your licence and local rules allow. Automatic transmissions need an appropriate setup and operator supervision.
 

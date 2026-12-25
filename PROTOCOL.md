@@ -95,9 +95,9 @@ Broadcast and group messaging never request ACK. Reserved bits should not trigge
 | 7 | `17` | BYE — end session |
 | 8 | `18` | PING — directed link check |
 | 9 | `19` | PONG — reply, optionally with received SNR |
-| B | `1B` | Reserved BBS request |
-| C | `1C` | Reserved BBS response |
-| D | `1D` | Reserved BBS mail |
+| B | `1B` | Experimental public BBS request (opt-in adapter) |
+| C | `1C` | Experimental public BBS response (opt-in adapter) |
+| D | `1D` | Experimental public BBS transport ACK; previously reserved for mail |
 
 There is no separate Beacon or Repeater type. Beacon is a HELLO broadcast; RP is a new ordinary CHAT broadcast with a text prefix. Other types are unassigned/reserved; current Studio displays activity from unknown/reserved frames without automatically executing or answering them.
 
@@ -240,13 +240,13 @@ BYE has an empty payload.
 
 ## One-hop repeater
 
-An RP broadcast is a new CHAT message from the repeater's own TX identity to `*`, session ID zero, with the original sender identified in the UTF-8 text:
+An RP broadcast is a new CHAT message from the repeater's own TX identity to `*`, session ID zero. Current Studio uses the compact marker followed by the original message text:
 
 ```text
-RP -- PD1TWO: Hallo Jungle!
+RP:Hallo Jungle!
 ```
 
-It requests no acknowledgement and is not a transparent RF repeater. There is no hop-count or routing header, no control-frame relay and no multi-hop forwarding. The Studio declines messages already beginning with `RP --` (case-insensitive, permitting whitespace after RP), and suppresses duplicate source/text pairs. See [the server guide](SERVER.md#repeater) for timing and queue limits.
+It requests no acknowledgement and is not a transparent RF repeater. There is no hop-count or routing header, no control-frame relay and no multi-hop forwarding. The Studio declines messages already beginning with either `RP:` or legacy `RP --` (case-insensitive, permitting whitespace after RP), and suppresses duplicate source/text pairs. The compact form no longer automatically includes the original sender; the radio header identifies the repeater. Do not report a locator in repeated text as the repeater’s own PSK Reporter position. See [the server guide](SERVER.md#repeater) for timing and queue limits.
 
 ## Handheld profile
 
@@ -343,9 +343,13 @@ These are illustrative serialized version-1 frames, including CRC, calculated fr
 1b c5 7d 69
 ```
 
+## Public BBS profile and VOX audio lead
+
+See [PUBLIC-BBS-V1](docs/PUBLIC-BBS-V1.md) for the staging public room, HTTP account binding, B/C/D transport and limits. It uses existing framing/FEC and a separate ACK namespace; it is not private mail or offline account authentication. [VOX-LEAD-V1](docs/VOX-LEAD-V1.md) specifies the optional audio-only key-up sweep before the unchanged modem samples. [Shared fixtures](docs/fixtures/studio-handoff-v1.json) and offline validators support independent ports. The [Android handoff](docs/STUDIO-ANDROID-HANDOFF.md) records remaining implementation/release checks.
+
 ## Security, development and versioning
 
-Radio packets are plaintext. CRCs and FEC provide error detection/correction, not encryption or source authentication; do not send credentials or secrets. BBS packet types are reserved for later integration; received text must not be executed as a command. An account-linked BBS would need a separate authentication mechanism. No BBS transport is currently specified.
+Radio packets are plaintext. CRCs and FEC provide error detection/correction, not encryption or source authentication; do not send credentials or secrets. The experimental [public BBS profile](docs/PUBLIC-BBS-V1.md) defines an opt-in B/C/D adapter with authenticated, exact-command grants and receipt verification. Ordinary clients still ignore those types. Received free-form CHAT text must never be executed as a command. Only the scoped one-use grant goes on air; never account passwords, cookies or CSRF tokens. Native Android/firmware BBS and private radio mail are not implemented by this specification.
 
 The version nibble remains 1 for the present implementation. An incompatible wire or waveform change requires a new version and appropriate migration/compatibility vectors.
 
