@@ -355,3 +355,11 @@ Implementation baseline: Studio feature-branch revision `76398f4352ffffcf885c86f
 
 *JungleLink JL1 © 2026 [DX Jungle](https://dxjungle.nl) (Dev-Monkey). Try it at [dxjungle.nl](https://dxjungle.nl) — [JungleLink Studio](https://dxjungle.nl/tech/junglelink-studio.html) is the reference station.*
 
+
+## Experimental JL1E v1 envelope
+
+Type `0xA` is proposed for the optional [JL1E v1 AES-256-GCM envelope](docs/JL1E-V1.md).
+Studio has a staging implementation; Android and handheld implementations are
+pending. This is not a change to ordinary JL1 mode or its audio modem. Unknown
+envelope versions and authentication failures must never reach normal session
+processing. See the specification for both modes, AAD bytes and public vectors.

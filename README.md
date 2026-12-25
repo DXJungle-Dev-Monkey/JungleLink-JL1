@@ -127,3 +127,12 @@ JL1 is experimental. Frequencies, presets and defaults in the clients are starti
 Python code in this repository is licensed under [GPL-3.0-or-later](LICENSE) with the attribution term in [NOTICE](NOTICE). Original documentation and graphics are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). When sharing them, credit **DX Jungle (dxjungle.nl)** and Dev-Monkey, link to the license and indicate changes.
 
 *Keep things Monkey Proof.* 🍌
+
+## JL1E encryption preparation (not enabled in this client)
+
+[JL1E v1 wire specification and integration checklist](docs/JL1E-V1.md) and
+[public interoperability vectors](docs/fixtures/jl1e-v1-vectors.json) prepare two
+optional shared-key modes: payload-only and complete original frame. This PR
+adds documentation and public test data only. It does not change runtime code,
+firmware images, Android APKs, radio TX, modem behaviour or release workflows.
+Do not claim encrypted interoperability until the implementation checklist passes.
