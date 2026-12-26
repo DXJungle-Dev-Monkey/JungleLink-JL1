@@ -12,7 +12,7 @@ JL1 carries text, station announcements and link checks as short audio packets o
 
 [Protocol specification](PROTOCOL.md) · [Server & repeater guide](SERVER.md) · [Radio setup](hardware/README.md) · [Changelog](CHANGELOG.md) · [Attribution](NOTICE)
 
-**Status — 26 December 2026:** Experimental, wire version 1. JL1 is running today in three implementations (web, handheld firmware, Android), hardware-tested on the Monkey Talkie 950 Pro — including payload encryption (ENC) and the JL5 BBS client — with Studio staging and on-air tests in progress. The header-relay/multihop specification is published in [PROTOCOL.md](PROTOCOL.md#relay--multihop-header-relay) for the Studio/site repeater migration. It is a young protocol moving fast; this page describes what is actually built, and says plainly what is not finished yet.
+**Status — 26 December 2026:** Experimental, wire version 1. JL1 is running today in three implementations (web, handheld firmware, Android), hardware-tested on the Monkey Talkie 950 Pro — including payload encryption (ENC) and the JL5 BBS client — with Studio staging and on-air tests in progress. The header-relay/multihop specification is published in [PROTOCOL.md](PROTOCOL.md#relay--multihop-header-relay) for the Studio/site repeater migration, and station identity now follows the APRS SSID convention (`CALL-7` handheld, bare call = home/SSID 0; see [PROTOCOL.md](PROTOCOL.md#identities)) — specified as the JL1 standard, landing in the next firmware/app builds, with bare-call clients fully interoperable. It is a young protocol moving fast; this page describes what is actually built, and says plainly what is not finished yet.
 
 ## The JL1 family
 
@@ -30,8 +30,8 @@ One protocol, three clients, one home at [DX Jungle](https://dxjungle.nl):
 
 The Monkey Talkie 950 Pro JL1 Edition treats JL1 the way good firmware treats a pager: **in the background**. Enable the decoder (MENU 0 4 7) and slot C parks on the JL1 frequency — 434.750 MHz FM by default — speaker muted, raw audio to the decoder, while the radio keeps working as a normal three-VFO handheld. Messages land in the event log with a badge and a toast; voice always wins the audio route.
 
-- **PTT menu** on the JL1 slot: event log, free text, CQ, and **Quick Send** — 16 ready-made templates (`QRV VOICE`, `QSL`, `PSE REPEAT`, … `BEER TIME`) with your callsign added automatically, a persistent favourite that PTT sends directly.
-- **Auto-ACK** for directed messages addressed to your callsign — also while the decoder runs in the background. Broadcasts are never ACKed.
+- **PTT menu** on the JL1 slot: event log, free text, CQ, and **Quick Send** — 16 ready-made templates (`QRV VOICE`, `QSL`, `PSE REPEAT`, … `BEER TIME`) with your full station identity (`CALL-7`) added automatically, a persistent favourite that PTT sends directly.
+- **Station identity `CALL-7`:** the handheld adopts the APRS SSID convention — SSID 7 (handheld) by default from the firmware's APRS SSID setting, so the radio and the home station no longer collide as duplicate callsigns. The full identity travels in frame header, message prefix and ACK source; directed messages to `CALL-7` *or* to the bare call are auto-ACKed from `CALL-7` (alias rule), also while the decoder runs in the background. Broadcasts are never ACKed.
 - **Full message text** in the event log (up to 256 characters, paged in detail — no silent truncation), directed messages shown as `SRC > DST` to everyone who hears them.
 - **Any frequency the radio can transmit on:** 18–64 MHz (11 m, 10 m, 6 m and everything between), 136–174, 200–260 and 400–520 MHz. Type it, tune it, or use the 29.600 MHz 10 m preset. Below 64 MHz transmit power starts Low, as the radio itself prescribes.
 - **HF receive:** listen for JL1 across the full HF range in SSB/AM, like SSTV reception (receive-only — the handheld has no SSB transmitter, so no ACK from HF).
@@ -63,12 +63,13 @@ JL1 Chat brings the same protocol to the phone in a familiar chat layout, in DX 
 Every JL1 client follows the same text convention, specified in [PROTOCOL.md](PROTOCOL.md#callsign-and-grid-inside-the-message-text):
 
 ```text
-CQ PD1XYZ JO22NC
-CQ PD1XYZ JO22NC 52.0907N 5.1214E
+CQ PD1XYZ-7 JO22NC
+CQ PD1XYZ-7 JO22NC 52.0907N 5.1214E
+PD1XYZ-7 QRV VOICE JO22NC
 PD1XYZ QRV VOICE JO22NC
 ```
 
-Callsign first, Maidenhead grid last, GPS coordinates as an optional, more precise extra. Location is **opt-in and off by default** in every implementation.
+Full station identity first (handheld `PD1XYZ-7`, home station bare `PD1XYZ` = SSID 0), Maidenhead grid last, GPS coordinates as an optional, more precise extra. Location is **opt-in and off by default** in every implementation. `PD1XYZ` and `PD1XYZ-7` are different stations — separate heard entries and chat threads, same operator — and a relayed message is always plotted as its originator (`PD1XYZ-7`), never as the repeater that repeated it; the repeater shows only as ↻ via detail, unless it also beacons/chats as a station in its own right.
 
 Why in the text, when the frame header already carries the sender? Because heard lists, event logs and exports store message text. PSK Reporter reporting needs the callsign and grid of every station heard; distance and bearing between heard beacons need the grid from both ends. In the text, that identity survives storage, forwarding and export — readable by old clients, parseable by new ones. A UI may suppress system information and show messages only; the data stays in the message, available for heard lists, distance calculation and reporting whether the screen shows it or not.
 
@@ -110,11 +111,12 @@ Compare all 38 bytes against the [reference frame](PROTOCOL.md#reference-frame).
 JL1 is built to be implemented by others. If you write a client — web, Android, firmware, desktop — these are the agreements that keep every station mutually intelligible:
 
 - **Wire version 1** frame format, modem parameters and payload layouts: [PROTOCOL.md](PROTOCOL.md).
-- **Text convention:** callsign first, grid last, GPS optional, location opt-in and off by default, parsing rules that never reject a message for a missing grid. Same formats everywhere, so a station heard by the web tool, a phone and a handheld yields the same callsign, grid, distance and report.
+- **Station identity (SSID):** `CALL[-SSID][@QUALIFIER]`, APRS SSID 0–15, SSID 0 written as the bare call, `-7` handheld default, strict canonical validation (no `-0`, no leading zeros, nothing above `-15`). Full identity everywhere — header src/dst, text/ENC prefix, ENC AAD, ACK source, BBS frames, relay trailer (ORIGIN/LAST_RELAY/PATH/GATEWAY). Bare-call directed traffic is answered by the SSID station from its full identity (alias rule); old bare-call clients keep working. See [PROTOCOL.md](PROTOCOL.md#identities) for the SSID table (APRS meanings vs JL1 proposals for repeater/gateway/BBS).
+- **Text convention:** full identity first, grid last, GPS optional, location opt-in and off by default, parsing rules that never reject a message for a missing grid. Same formats everywhere, so a station heard by the web tool, a phone and a handheld yields the same identity, grid, distance and report.
 - **Handheld profile:** short printable-ASCII broadcasts, directed auto-ACK, no sessions — the interoperable subset every client should at minimum understand.
 - **ENC:** flag `0x10`, ChaCha20-Poly1305, PBKDF2-HMAC-SHA256 (salt `JL1 payload encryption v1`, 8,192 iterations), readable callsign/grid prefix, exact AAD/nonce rules and a shared test vector — [PROTOCOL.md](PROTOCOL.md#payload-encryption-jl1-enc). Default off, with the legal warning shown at the switch.
-- **Relay:** re-send the original frame with RELAYED/EXT_TRAILER and a TLV trailer; never rewrite `src` or the core. Legacy `RP --` stays parseable during migration — [PROTOCOL.md](PROTOCOL.md#relay--multihop-header-relay).
-- **BBS (JL5):** kinds `0xB/0xC/0xD`, trailer-carried ORIGIN/GATEWAY/SESSION_BINDING/ROLE, one-use grants, password never on air, ENC off.
+- **Relay:** re-send the original frame with RELAYED/EXT_TRAILER and a TLV trailer; never rewrite `src`, `dst` or the core. Directed CHAT keeps its `dst` through a repeater and the endpoint's ACK may be relayed back (a repeater never originates an ACK). Clients plot the **originator**, never the repeater — no heard entry, chat peer or PSK spot for a repeater on the strength of relaying alone. Legacy `RP --` stays parseable during migration — [PROTOCOL.md](PROTOCOL.md#relay--multihop-header-relay).
+- **BBS (JL5):** kinds `0xB/0xC/0xD`, trailer-carried ORIGIN/GATEWAY/SESSION_BINDING/ROLE (full identities incl. SSID), one-use grants, password never on air, ENC off. Grant matching must accept the visitor's `CALL-7` against the registered call or register it explicitly — never break handheld login on the SSID.
 - **Honesty rules:** identity is a claim, not authentication; CRC detects corruption, not spoofing; received text is never executed as a command.
 
 ## Status and roadmap
@@ -123,7 +125,7 @@ JL1 is built to be implemented by others. If you write a client — web, Android
 
 **In test now:** Studio staging and two-station on-air tests; JL1 on 11 m/10 m and HF SSB reception; grid/GPS location sending; JL5 BBS live gateway/on-air test (client shipped in the app, Audio mode; Bluetooth BBS needs the specified firmware extension).
 
-**Planned, in order:** ENC + header-relay migration in Studio/site (spec + test vector + example frames in PROTOCOL.md, handoff in [CODEX-HANDOFF-ENC-RELAY.md](CODEX-HANDOFF-ENC-RELAY.md)) → live JL5 gateway test + Bluetooth BBS firmware extension → beacons → heard-list distance/bearing between heard beacons → possible repeater function in the handheld firmware on the same header-relay spec.
+**Planned, in order:** SSID identity (`CALL-7`) in firmware/app + Studio/site acceptance (spec + SSID table in PROTOCOL.md, handoff in [CODEX-HANDOFF-ENC-RELAY.md](CODEX-HANDOFF-ENC-RELAY.md)) → ENC + header-relay migration in Studio/site, originator plotting included → directed/ACK relay phase → live JL5 gateway test + Bluetooth BBS firmware extension → beacons → heard-list distance/bearing between heard beacons → possible repeater function in the handheld firmware on the same header-relay spec.
 
 JL1 is experimental. Frequencies, presets and defaults in the clients are starting points, not allocations or permissions: listen first, and transmit only where your licence and local rules allow. Automatic transmissions need an appropriate setup and operator supervision.
 

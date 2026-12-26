@@ -7,15 +7,19 @@
 > builds. The published specification in
 > [PROTOCOL.md](PROTOCOL.md#relay--multihop-header-relay) replaces it
 > with header relay (original frame + RELAYED/EXT_TRAILER trailer, hop
-> count/limit, path TLVs); legacy RP stays parseable for dedupe/↻
-> display during the dual-read migration. ENC and JL5 BBS behaviour are
-> likewise specified in PROTOCOL.md. This guide will be updated when
-> the Studio repeater switches TX to header relay.
+> count/limit, path TLVs, directed CHAT keeping its `dst` and the
+> endpoint's ACK relayed back); legacy RP stays parseable for dedupe/↻
+> display during the dual-read migration. Station identity follows the
+> APRS SSID convention (`CALL-7` handheld, bare call = home/SSID 0, see
+> [PROTOCOL.md](PROTOCOL.md#identities)), and clients always plot a
+> relayed message's **originator**, never the repeater. ENC and JL5 BBS
+> behaviour are likewise specified in PROTOCOL.md. This guide will be
+> updated when the Studio repeater switches TX to header relay.
 
 ## Quick start
 
 1. Open [JungleLink Studio](https://dxjungle.nl/tech/junglelink-studio.html) and sign in with a complete callsign/locator profile.
-2. Select your station TX identity, frequency, audio devices and supported CAT/PTT setup. Choose an appropriate radio channel and listen first.
+2. Select your station TX identity — full identity including SSID where used (home/Studio station normally the bare call, SSID 0; a repeater/gateway station may use its proposed SSID, e.g. `CALL-2` / `login@CALL-10`, see PROTOCOL.md) — frequency, audio devices and supported CAT/PTT setup. Choose an appropriate radio channel and listen first.
 3. Start RX; confirm a known short broadcast decodes correctly.
 4. Open **Server settings**, choose a mode and/or enable **Repeater**, then select **Apply**.
 5. Keep RX active and the tab visible. Use **Stop TX** to disarm automation; check that PTT is released.
@@ -45,7 +49,7 @@ sequenceDiagram
 
 For example, B measures A's incoming PING at approximately +9 dB SNR, and A receives B's PONG at approximately +12 dB SNR. These are **two separate measurements**, showing how each end estimates the received signal, not dBm or S-units.
 
-Studio accepts requests addressed to its active TX identity, profile callsign or Jungle ID (including the combined identity). A reply uses the identity that was contacted. Matching IDs do not prove ownership or authentication.
+Studio accepts requests addressed to its active TX identity (full identity incl. SSID), its bare call under the alias rule, profile callsign or Jungle ID (including the combined identity). A reply is sent from the actual station's full identity to the requester's full identity, so a PING to the bare call answered by an SSID station shows that station in the PONG source. Matching IDs do not prove ownership or authentication.
 
 - At most one Ping reply is admitted every 10 seconds globally and once per sender every 30 seconds; sender history is bounded to 200 entries and expires after 10 minutes.
 - The reply waits for the configured quiet interval after the last decoded radio packet. Release manual PTT immediately after sending Ping. Studio cannot detect when a remote operator actually released PTT; this is a decoded-packet delay, not carrier sensing.
@@ -69,29 +73,29 @@ The Studio repeater is an optional **one-hop, decode-and-rebroadcast CHAT functi
 Example: a handheld sends a broadcast.
 
 ```text
-PD1XYZ > * : bier
+PD1XYZ-7 > * : bier
 ```
 
-A PC Studio with TX identity 19XX01, RX on and Repeater enabled waits for the selected delay and may send:
+A PC Studio with TX identity 19XX01, RX on and Repeater enabled waits for the selected delay and may send (legacy form):
 
 ```text
-19XX01 > * : RP -- PD1XYZ: bier
+19XX01 > * : RP -- PD1XYZ-7: bier
 ```
 
-Listening stations see the repeater as the radio sender and retain the original sender in the message text. A second repeater must not forward messages beginning with the RP prefix.
+Listening clients plot the **originator `PD1XYZ-7`** as the station — heard entry, chat peer, map/distance and any PSK Reporter spot (with the originator's grid) — and show the repeater `19XX01` only in the ↻ via detail. The relayed copy must not create a heard entry, chat thread or spot for the repeater; the repeater counts as a station in its own right only when it also beacons (HELLO) or chats from its own identity, with its own grid. The originator's last-heard updates marked *via repeater*; path SNR never overwrites the originator's direct SNR. The same plotting rule applies to header relay, where `src` already is the originator and LAST_RELAY/PATH carry the repeater. A second repeater must not forward messages beginning with the RP prefix.
 
 ### Eligibility and limits
 
-- Only a fully decoded CHAT emitted to the Studio message handler is considered: broadcast/group, or direct CHAT addressed to the local station/its accepted aliases. A CHAT addressed solely to another station is not forwarded by this implementation.
+- Only a fully decoded CHAT emitted to the Studio message handler is considered: broadcast/group, or direct CHAT addressed to the local station/its accepted aliases. A CHAT addressed solely to another station is not forwarded by this legacy implementation. (Header-relay specification: directed CHAT is relayed with `dst` preserved — a message to `PD1XYZ-7` via the repeater stays a directed chat with the originator as peer — and the endpoint's ACK may be relayed back; the repeater never originates an ACK and never claims bare-call alias traffic it is relaying.)
 - No forwarding of CQ, HELLO/Beacon, Ping/Pong, ACK, CONNECT, BYE or reserved control types.
-- The outgoing message is always a new broadcast CHAT to `*` without ACK, preserving original sender and text in the prefix. Therefore a repeated directly addressed chat becomes public broadcast text.
+- The legacy outgoing message is always a new broadcast CHAT to `*` without ACK, preserving the original sender's full identity (incl. SSID) and text in the prefix. Therefore a legacy-repeated directly addressed chat becomes public broadcast text — one of the behaviours header relay fixes by preserving `dst`.
 - The policy suppresses an already-RP-prefixed message, and a duplicate source/text (CRC-32 of the text) for 10 minutes. It retains up to 200 deduplication keys and accepts at most one repeat per 5 seconds, independently of the configured TX delay.
 - A repeat is skipped when at least 8 items are already queued, or if the prefixed UTF-8 text exceeds the 4096-byte message limit. The delayed response is deferred by subsequent decoded packets; queued delayed frames expire after 60 seconds. There is no guaranteed delivery.
 - More than one repeater might hear and repeat an original packet independently. RP does not implement route discovery, hop counts, cross-frequency bridging, end-to-end acknowledgements or network-wide deduplication.
 
 ### Using the PC and your own handheld
 
-Use **different active TX identities**. For example, set Studio to 19XX01 and the handheld to PD1XYZ. A received frame whose source exactly equals the Studio TX identity is ignored as a local echo, even if it actually came from another device. A portable callsign that is only a profile alias can still be repeated. The RX diagnostic indicates when the source matches the active ID.
+Use **different active TX identities** — that is what the SSID is for. For example, set Studio to 19XX01 (home, SSID 0) and the handheld to 19XX01-7, or Studio to PD1XYZ and the handheld to PD1XYZ-7: same operator, different stations, no duplicate callsign. A received frame whose source exactly equals the Studio TX identity (full identity incl. SSID) is ignored as a local echo, even if it actually came from another device; the same base call with a different SSID is another station and is received/repeated normally. Directed traffic to the bare call is answered under the alias rule from the full identity. The RX diagnostic indicates when the source matches the active ID.
 
 If your message appears in RX but no repeated message is sent:
 
@@ -102,7 +106,7 @@ If your message appears in RX but no repeated message is sent:
 
 ## Chat acknowledgements and Connect
 
-These transport features are separate from the optional server settings. Connect creates a session only with a peer accepting incoming connects. Studio can send direct CHAT without Connect, and **Request ACK** can be enabled for an individual directed message. An ACK is an indication that the peer's JL1 implementation received all fragments, not proof a person read the message.
+These transport features are separate from the optional server settings. Connect creates a session only with a peer accepting incoming connects; sessions and directed threads are keyed by the peer's full identity (`CALL` and `CALL-7` are separate peers). Studio can send direct CHAT without Connect, and **Request ACK** can be enabled for an individual directed message. An ACK — from the endpoint's full identity, possibly relayed back through a repeater — is an indication that the peer's JL1 implementation received all fragments, not proof a person read the message. A repeater never originates that ACK.
 
 A one-fragment-at-a-time half-duplex TX window allows a receiving Studio to return an ACK. Turn Request ACK off for an unacknowledged one-shot send. Broadcast and group chat never request ACK; Stop ACK cancels pending ARQ, while Stop TX stops the TX pipeline, cancels pending radio operations and disables Server/Repeater.
 

@@ -19,6 +19,8 @@ class TestBroadcast(unittest.TestCase):
 
     def test_boundaries(self):
         for frame in (Broadcast("AB", "!", 0, True),
+                      Broadcast("PD1XYZ-7", "Hallo Jungle!", 0x1234),
+                      Broadcast("PD1XYZ-15", "!", 1),
                       Broadcast("PD1XYZ/123", "~" * 64, 65535)):
             self.assertEqual(decode(encode(frame)), frame)
 
@@ -43,7 +45,12 @@ class TestBroadcast(unittest.TestCase):
 
     def test_input_limits(self):
         for frame in (CHAT._replace(text=""), CHAT._replace(text="x" * 65),
-                      CHAT._replace(source="a!"), CHAT._replace(text="\n"),
+                      CHAT._replace(source="a!"),
+                      CHAT._replace(source="PD1XYZ-0"),
+                      CHAT._replace(source="PD1XYZ-07"),
+                      CHAT._replace(source="PD1XYZ-16"),
+                      CHAT._replace(source="pd1xyz-7"),
+                      CHAT._replace(text="\n"),
                       CHAT._replace(cq=True), CHAT._replace(message_id=65536)):
             with self.assertRaises(ValueError):
                 encode(frame)

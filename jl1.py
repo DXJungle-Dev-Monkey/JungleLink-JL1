@@ -18,7 +18,11 @@ class Broadcast(NamedTuple):
 
 def encode(frame: Broadcast) -> bytes:
     """Serialize a CHAT or CQ broadcast, including its CRC."""
-    if not re.fullmatch(r"[A-Z0-9/]{2,10}", frame.source):
+    # Full station identity CALL[-SSID]: APRS SSID 1-15 written, SSID 0
+    # is the bare call (no "-0", no leading zeros); see PROTOCOL.md.
+    match = re.fullmatch(
+        r"([A-Z0-9]+(?:/[A-Z0-9]+)*)(?:-(?:[1-9]|1[0-5]))?", frame.source)
+    if not match or not 2 <= len(match.group(1)) or len(frame.source) > 10:
         raise ValueError("invalid station identifier")
     if not re.fullmatch(r"[ -~]{1,64}", frame.text):
         raise ValueError("expected 1–64 printable ASCII characters")
@@ -47,3 +51,4 @@ def decode(data: bytes) -> Broadcast:
     if encode(frame) != data:
         raise ValueError("unsupported or malformed JL1 broadcast")
     return frame
+
