@@ -38,7 +38,7 @@ See the [public handheld source](https://github.com/DXJungle-Dev-Monkey/Monkey-T
 - Test on a common frequency with a second station and use a short known text message first. Avoid clipping the transmit or receive audio path. Select filters that pass the modem's roughly 516–2484 Hz audio spectrum; a narrow filter that happened to work in one field test is not a guaranteed setting.
 - With acoustic coupling, use speakers and microphone, and manually key/release PTT. A Studio with supported CAT/PTT can key the radio automatically; the audio monitor alone does not provide automatic RF keying.
 - On the current Studio feature branch, a recognized FT-991A with CAT PTT and an FM-family mode can use normal FM for idle/voice receive and temporarily switch to FM-D for JL1 transmission; PTT is released before returning to FM. The mode-switch path has simulated CAT/browser tests; verify actual physical-radio mode restoration before relying on it. Manual PTT and other radio models keep their own operating-mode behaviour.
-- Use different TX identities for separate stations (for example Studio 19PD12 and handheld PD1TWO). When testing Ping/ACK/Repeater, release PTT and allow sufficient turnaround time.
+- Use different TX identities for separate stations (for example Studio 19XX01 and handheld PD1XYZ (fictitious examples)). When testing Ping/ACK/Repeater, release PTT and allow sufficient turnaround time.
 
 [Server and repeater operating guide](../SERVER.md) · [Protocol](../PROTOCOL.md)
 

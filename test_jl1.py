@@ -6,10 +6,10 @@ from zlib import crc32
 from jl1 import Broadcast, decode, encode
 
 VECTOR = bytes.fromhex(
-    "4a4c140200001234000106 50443154574f 012a 000d "
-    "48616c6c6f204a756e676c6521 a8c017f0"
+    "4a4c140200001234000106 50443158595a 012a 000d "
+    "48616c6c6f204a756e676c6521 25d20172"
 )
-CHAT = Broadcast("PD1TWO", "Hallo Jungle!", 0x1234)
+CHAT = Broadcast("PD1XYZ", "Hallo Jungle!", 0x1234)
 
 
 class TestBroadcast(unittest.TestCase):
@@ -19,7 +19,7 @@ class TestBroadcast(unittest.TestCase):
 
     def test_boundaries(self):
         for frame in (Broadcast("AB", "!", 0, True),
-                      Broadcast("PD1TWO/123", "~" * 64, 65535)):
+                      Broadcast("PD1XYZ/123", "~" * 64, 65535)):
             self.assertEqual(decode(encode(frame)), frame)
 
     def test_single_bit_errors(self):
@@ -47,3 +47,4 @@ class TestBroadcast(unittest.TestCase):
                       CHAT._replace(cq=True), CHAT._replace(message_id=65536)):
             with self.assertRaises(ValueError):
                 encode(frame)
+

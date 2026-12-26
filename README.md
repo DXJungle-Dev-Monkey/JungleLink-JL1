@@ -12,7 +12,7 @@ JL1 carries text, station announcements and link checks as short audio packets o
 
 [Protocol specification](PROTOCOL.md) · [Server & repeater guide](SERVER.md) · [Radio setup](hardware/README.md) · [Changelog](CHANGELOG.md) · [Attribution](NOTICE)
 
-**Status — 22 December 2026:** Experimental, wire version 1. JL1 is running today in three implementations (web, handheld firmware, Android), hardware-tested on the Monkey Talkie 950 Pro, with Studio staging and on-air tests in progress. It is a young protocol moving fast; this page describes what is actually built, and says plainly what is not finished yet.
+**Status — 26 December 2026:** Experimental, wire version 1. JL1 is running today in three implementations (web, handheld firmware, Android), hardware-tested on the Monkey Talkie 950 Pro — including payload encryption (ENC) and the JL5 BBS client — with Studio staging and on-air tests in progress. The header-relay/multihop specification is published in [PROTOCOL.md](PROTOCOL.md#relay--multihop-header-relay) for the Studio/site repeater migration. It is a young protocol moving fast; this page describes what is actually built, and says plainly what is not finished yet.
 
 ## The JL1 family
 
@@ -20,9 +20,9 @@ One protocol, three clients, one home at [DX Jungle](https://dxjungle.nl):
 
 | Implementation | What it is | Status |
 | --- | --- | --- |
-| **[JungleLink Studio](https://dxjungle.nl/tech/junglelink-studio.html)** | Full-featured browser station on dxjungle.nl: CAT/PTT radio control, directed chat with ACK and selective-repeat ARQ, sessions, PING/PONG, beacon, one-hop repeater, server mode | Feature branch; staging and on-air tests running |
-| **[Monkey Talkie 950 Pro — JL1 Edition](https://github.com/DXJungle-Dev-Monkey/Monkey-Talkie-950-Pro)** | Custom handheld firmware with JL1 as a background decoder, like a pager: the radio stays a normal radio while JL1 listens | **v1.0.9 live** in the [web flasher](https://dxjungle-dev-monkey.github.io/Monkey-Talkie-950-Pro/), beside pinned Stable v1.0.5 |
-| **JL1 Chat (Android)** | Chat-style mobile client in DX Jungle style, acoustic via phone speaker/microphone next to any handheld, Bluetooth companion to the Monkey Talkie in development | Private repository; acoustic and install testing in progress |
+| **[JungleLink Studio](https://dxjungle.nl/tech/junglelink-studio.html)** | Full-featured browser station on dxjungle.nl: CAT/PTT radio control, directed chat with ACK and selective-repeat ARQ, sessions, PING/PONG, beacon, repeater (legacy `RP --`, migrating to header relay), BBS gateway (JL5), server mode | Feature branch; staging and on-air tests running |
+| **[Monkey Talkie 950 Pro — JL1 Edition](https://github.com/DXJungle-Dev-Monkey/Monkey-Talkie-950-Pro)** | Custom handheld firmware with JL1 as a background decoder, like a pager: the radio stays a normal radio while JL1 listens | **JL1 Chat Edition v1.0.14 live** as the only choice in the [web flasher](https://dxjungle-dev-monkey.github.io/Monkey-Talkie-950-Pro/) |
+| **[JL1 Chat (Android)](https://dxjungle-dev-monkey.github.io/JL1-Android/)** | Chat-style mobile client in DX Jungle style, acoustic via phone speaker/microphone next to any handheld, Bluetooth companion to the Monkey Talkie (identity/key stay in the radio) | **v0.2.24 public** (GPL-3.0-or-later + backlink to dxjungle.nl), bilingual download page |
 
 ## What JL1 can do today
 
@@ -36,6 +36,8 @@ The Monkey Talkie 950 Pro JL1 Edition treats JL1 the way good firmware treats a 
 - **Any frequency the radio can transmit on:** 18–64 MHz (11 m, 10 m, 6 m and everything between), 136–174, 200–260 and 400–520 MHz. Type it, tune it, or use the 29.600 MHz 10 m preset. Below 64 MHz transmit power starts Low, as the radio itself prescribes.
 - **HF receive:** listen for JL1 across the full HF range in SSB/AM, like SSTV reception (receive-only — the handheld has no SSB transmitter, so no ACK from HF).
 - **Send location:** Off / Grid / Grid+GPS. Grid first, GPS coordinates as an optional extra — see the text convention below.
+- **Payload encryption (ENC, default off):** only the message words are encrypted (ChaCha20-Poly1305); callsign/grid stay readable so identification, ACKs and PSK Reporter keep working. Wrong/no key shows `[encrypted]`, never gibberish. ⚠ Encrypted traffic may not be allowed on amateur/PMR/CB bands in many countries — see [PROTOCOL.md](PROTOCOL.md#payload-encryption-jl1-enc).
+- **UTF-8/emoji** text, heard-stations list, CW decode/Fox hunt/Message card.
 - **P2000 FLEX** remains the default decoder on fresh setups; JL1 and the pager share slot C, so one runs at a time and switching is always named, never silently deaf.
 
 ### In the browser — a complete station
@@ -47,44 +49,46 @@ The Monkey Talkie 950 Pro JL1 Edition treats JL1 the way good firmware treats a 
 - **Sessions:** CONNECT / CONNECT_ACK / BYE for directed conversations.
 - **PING / PONG** link checks with an estimated SNR report, optional automatic reply.
 - **Beacon:** periodic HELLO announcements with identity, grid and capabilities.
-- **Server mode and one-hop repeater:** a Studio station can answer pings, beacon, and re-broadcast eligible chat once as `RP -- sender: message`. Defaults are OFF; automatic TX is always an explicit operator choice.
+- **Server mode and repeater:** a Studio station can answer pings, beacon, and repeat eligible broadcast chat. Current builds transmit the legacy `RP -- sender: message` text prefix; the published [header-relay spec](PROTOCOL.md#relay--multihop-header-relay) (original frame + RELAYED/EXT_TRAILER trailer, hop count/limit, path) is the migration target, with legacy RP staying parseable. Defaults are OFF; automatic TX is always an explicit operator choice.
+- **ENC in Studio** must match the firmware/app byte for byte (same PBKDF2 parameters, AAD, nonce rules and test vector in PROTOCOL.md) — that is the current site-side work item.
+- **JungleBBS gateway (JL5):** a home station can offer its radio as a gateway to the public BBS room over JL1 (kinds `0xB/0xC/0xD`, one-use HTTPS grants, password never on air, ENC off).
 - **FM and SSB:** the modem fits both. A 434.750 MHz FM preset and acoustic speaker-to-microphone operation are supported alongside CAT/PTT sound-interface setups.
 
 ### On Android — chat in your pocket
 
-JL1 Chat brings the same protocol to the phone in a familiar chat layout, in DX Jungle style: broadcast channel and directed chats, heard stations, the same 16 Quick Send templates, ACK status per message. It works acoustically — phone speaker and microphone next to any old handheld — and a Bluetooth companion link to the Monkey Talkie is in development. The repository is private for now; the app is being proven on real hardware before it goes wider.
+JL1 Chat brings the same protocol to the phone in a familiar chat layout, in DX Jungle style: broadcast channel and directed chats, heard stations, the same 16 Quick Send templates, ACK status (green check) per message, scope/waterfall, emoji, ENC settings and a BBS tab (JL5 via radio gateway + separate internet BBS). It works acoustically — phone speaker and microphone next to any old handheld — and as a Bluetooth companion to the Monkey Talkie, where identity, grid/GPS and the ENC key stay in the radio and the app is screen + keyboard. Public since 23 December 2026: [download page](https://dxjungle-dev-monkey.github.io/JL1-Android/) (English + Dutch), GPL-3.0-or-later with a required backlink/credits to [dxjungle.nl](https://dxjungle.nl).
 
 ## Callsign and grid travel inside the message
 
 Every JL1 client follows the same text convention, specified in [PROTOCOL.md](PROTOCOL.md#callsign-and-grid-inside-the-message-text):
 
 ```text
-CQ PD1TWO JO22NC
-CQ PD1TWO JO22NC 52.0907N 5.1214E
-PD1TWO QRV VOICE JO22NC
+CQ PD1XYZ JO22NC
+CQ PD1XYZ JO22NC 52.0907N 5.1214E
+PD1XYZ QRV VOICE JO22NC
 ```
 
 Callsign first, Maidenhead grid last, GPS coordinates as an optional, more precise extra. Location is **opt-in and off by default** in every implementation.
 
 Why in the text, when the frame header already carries the sender? Because heard lists, event logs and exports store message text. PSK Reporter reporting needs the callsign and grid of every station heard; distance and bearing between heard beacons need the grid from both ends. In the text, that identity survives storage, forwarding and export — readable by old clients, parseable by new ones. A UI may suppress system information and show messages only; the data stays in the message, available for heard lists, distance calculation and reporting whether the screen shows it or not.
 
-**PSK Reporter reporting works.** JungleLink Studio reports heard JL1 stations to [PSK Reporter](https://pskreporter.info) as mode **JL1**, using the callsign and grid from this convention, and the spots appear live on the PSK Reporter map. First confirmed spot, 22 December 2026: monitor **19PD12** (JO31BG) on 27.250 MHz (11 m), software DXJUNGLE.NL, heard **19PD01** — shown as an active JL1 monitor on 11 m. The handheld itself does not report directly (it has no internet connection); reporting is done by the Studio/gateway station that hears it. Distance and bearing between heard beacons remain planned.
+**PSK Reporter reporting works.** JungleLink Studio reports heard JL1 stations to [PSK Reporter](https://pskreporter.info) as mode **JL1**, using the callsign and grid from this convention, and the spots appear live on the PSK Reporter map. First confirmed spot, 22 December 2026 on 27.250 MHz (11 m), software DXJUNGLE.NL — shown as an active JL1 monitor on 11 m. The handheld itself does not report directly (it has no internet connection); reporting is done by the Studio/gateway station that hears it. Distance and bearing between heard beacons remain planned.
 
 ## The modem in one paragraph
 
-JL1 is an OFDM audio modem: 43 carriers between roughly 516 and 2484 Hz, 8 of them pilots, rate-1/2 constraint-length-7 convolutional FEC with soft Viterbi decoding, interleaving and scrambling, Schmidl–Cox synchronisation with carrier-frequency-offset correction. Three speeds — **Robust** BPSK, **Normal** QPSK, **Fast** 16-QAM — trade throughput against weak-signal margin on the same waveform, in FM and SSB alike. The frame format adds fragmentation, directed addressing, ACK bitmaps with SNR/speed advice, and reserved types for the planned JungleBBS gateway. Full details: [PROTOCOL.md](PROTOCOL.md).
+JL1 is an OFDM audio modem: 43 carriers between roughly 516 and 2484 Hz, 8 of them pilots, rate-1/2 constraint-length-7 convolutional FEC with soft Viterbi decoding, interleaving and scrambling, Schmidl–Cox synchronisation with carrier-frequency-offset correction. Three speeds — **Robust** BPSK, **Normal** QPSK, **Fast** 16-QAM — trade throughput against weak-signal margin on the same waveform, in FM and SSB alike. The frame format adds fragmentation, directed addressing, ACK bitmaps with SNR/speed advice, optional payload encryption (flag `0x10`), header relay with an extension trailer (flags `0x20`/`0x40`) and BBS kinds `0xB/0xC/0xD` for the JungleBBS gateway. Full details: [PROTOCOL.md](PROTOCOL.md).
 
 ```mermaid
 flowchart LR
     A["Handheld: Monkey Talkie JL1 Edition"] -->|"JL1 audio over radio"| B["Studio on dxjungle.nl"]
     B -.->|"ACK / PONG"| A
     C["JL1 Chat on Android"] -->|"acoustic or Bluetooth"| A
-    B -->|"optional one-hop RP"| D["Other listening stations"]
+    B -->|"optional relay (header + trailer)"| D["Other listening stations"]
 ```
 
 ## Quick start
 
-**With a Monkey Talkie 950 Pro:** open the [web flasher](https://dxjungle-dev-monkey.github.io/Monkey-Talkie-950-Pro/), choose **JL1 Edition**, flash, then MENU 0 4 7 to enable the decoder. The flasher also accepts a local `.ffw` test build and can recover an interrupted update — settings and calibration are never written. PTT on the JL1 slot opens the message menu.
+**With a Monkey Talkie 950 Pro:** open the [web flasher](https://dxjungle-dev-monkey.github.io/Monkey-Talkie-950-Pro/), choose **JL1 Chat Edition**, flash, then MENU 0 4 7 to enable the decoder. Settings and calibration are never written by an update. PTT on the JL1 slot opens the message menu.
 
 **With a PC and radio:** open [JungleLink Studio](https://dxjungle.nl/tech/junglelink-studio.html), sign in with your DX Jungle profile, pick frequency and audio/CAT setup, start RX, and send a short broadcast. See the [server guide](SERVER.md) and [radio setup notes](hardware/README.md).
 
@@ -96,7 +100,7 @@ python3 -m unittest -v
 ```
 
 ```text
-PD1TWO > *  Hallo Jungle!
+PD1XYZ > *  Hallo Jungle!
 ```
 
 Compare all 38 bytes against the [reference frame](PROTOCOL.md#reference-frame). The Python codec deliberately implements the strict single-frame broadcast profile; the full session/ARQ behaviour lives in Studio and is specified in PROTOCOL.md.
@@ -108,15 +112,18 @@ JL1 is built to be implemented by others. If you write a client — web, Android
 - **Wire version 1** frame format, modem parameters and payload layouts: [PROTOCOL.md](PROTOCOL.md).
 - **Text convention:** callsign first, grid last, GPS optional, location opt-in and off by default, parsing rules that never reject a message for a missing grid. Same formats everywhere, so a station heard by the web tool, a phone and a handheld yields the same callsign, grid, distance and report.
 - **Handheld profile:** short printable-ASCII broadcasts, directed auto-ACK, no sessions — the interoperable subset every client should at minimum understand.
-- **Honesty rules:** identity is a claim, not authentication; CRC detects corruption, not spoofing; received text is never executed as a command. The planned BBS gateway will authenticate separately; its frame types are reserved and must be ignored until specified.
+- **ENC:** flag `0x10`, ChaCha20-Poly1305, PBKDF2-HMAC-SHA256 (salt `JL1 payload encryption v1`, 8,192 iterations), readable callsign/grid prefix, exact AAD/nonce rules and a shared test vector — [PROTOCOL.md](PROTOCOL.md#payload-encryption-jl1-enc). Default off, with the legal warning shown at the switch.
+- **Relay:** re-send the original frame with RELAYED/EXT_TRAILER and a TLV trailer; never rewrite `src` or the core. Legacy `RP --` stays parseable during migration — [PROTOCOL.md](PROTOCOL.md#relay--multihop-header-relay).
+- **BBS (JL5):** kinds `0xB/0xC/0xD`, trailer-carried ORIGIN/GATEWAY/SESSION_BINDING/ROLE, one-use grants, password never on air, ENC off.
+- **Honesty rules:** identity is a claim, not authentication; CRC detects corruption, not spoofing; received text is never executed as a command.
 
 ## Status and roadmap
 
-**Proven on hardware / live:** PSK Reporter spots for mode JL1 via Studio (19PD12 hearing 19PD01 on 27.250 MHz, 22 December 2026); Monkey Talkie TX/RX, background decoding, Quick Send, directed auto-ACK, full event-log text, P2000-default behaviour, flashing via the web flasher including interrupted-update recovery.
+**Proven on hardware / live:** PSK Reporter spots for mode JL1 via Studio (27.250 MHz, 22 December 2026); Monkey Talkie TX/RX, background decoding, Quick Send, directed auto-ACK, full event-log text, P2000-default behaviour, flashing via the web flasher; JL1 Chat Edition v1.0.14 + JL1 Chat v0.2.24 with UTF-8/emoji and ENC (key set via Android into the radio, encrypted TX, ENC on/off) hardware-verified 25 December 2026; Bluetooth send/receive between app and radio.
 
-**In test now:** Studio staging and two-station on-air tests; JL1 on 11 m/10 m and HF SSB reception; grid/GPS location sending; JL1 Chat installation and acoustic operation.
+**In test now:** Studio staging and two-station on-air tests; JL1 on 11 m/10 m and HF SSB reception; grid/GPS location sending; JL5 BBS live gateway/on-air test (client shipped in the app, Audio mode; Bluetooth BBS needs the specified firmware extension).
 
-**Planned, in order:** finish Studio on-air verification → JungleBBS gateway (log in to the BBS over radio under your own DX Jungle name; concept documented, not implemented) → beacons → heard-list grid parsing with distance/bearing between heard beacons → Bluetooth companion between JL1 Chat and the Monkey Talkie.
+**Planned, in order:** ENC + header-relay migration in Studio/site (spec + test vector + example frames in PROTOCOL.md, handoff in [CODEX-HANDOFF-ENC-RELAY.md](CODEX-HANDOFF-ENC-RELAY.md)) → live JL5 gateway test + Bluetooth BBS firmware extension → beacons → heard-list distance/bearing between heard beacons → possible repeater function in the handheld firmware on the same header-relay spec.
 
 JL1 is experimental. Frequencies, presets and defaults in the clients are starting points, not allocations or permissions: listen first, and transmit only where your licence and local rules allow. Automatic transmissions need an appropriate setup and operator supervision.
 

@@ -2,6 +2,16 @@
 
 [JungleLink Studio](https://dxjungle.nl/tech/junglelink-studio.html) is part of [DX Jungle](https://dxjungle.nl), home of the JL1 protocol. JungleLink's optional server mode runs inside the active Studio browser tab, not on a separate internet server. It can make a PC/radio combination a listening and responding JL1 station. Features share the ordinary version-1 radio frame types and can be used without creating a connected session first.
 
+> **Migration note (26 December 2026):** the `RP --` text-prefix
+> repeater described below is the legacy behaviour of current Studio
+> builds. The published specification in
+> [PROTOCOL.md](PROTOCOL.md#relay--multihop-header-relay) replaces it
+> with header relay (original frame + RELAYED/EXT_TRAILER trailer, hop
+> count/limit, path TLVs); legacy RP stays parseable for dedupe/↻
+> display during the dual-read migration. ENC and JL5 BBS behaviour are
+> likewise specified in PROTOCOL.md. This guide will be updated when
+> the Studio repeater switches TX to header relay.
+
 ## Quick start
 
 1. Open [JungleLink Studio](https://dxjungle.nl/tech/junglelink-studio.html) and sign in with a complete callsign/locator profile.
@@ -59,13 +69,13 @@ The Studio repeater is an optional **one-hop, decode-and-rebroadcast CHAT functi
 Example: a handheld sends a broadcast.
 
 ```text
-PD1TWO > * : bier
+PD1XYZ > * : bier
 ```
 
-A PC Studio with TX identity 19PD12, RX on and Repeater enabled waits for the selected delay and may send:
+A PC Studio with TX identity 19XX01, RX on and Repeater enabled waits for the selected delay and may send:
 
 ```text
-19PD12 > * : RP -- PD1TWO: bier
+19XX01 > * : RP -- PD1XYZ: bier
 ```
 
 Listening stations see the repeater as the radio sender and retain the original sender in the message text. A second repeater must not forward messages beginning with the RP prefix.
@@ -81,7 +91,7 @@ Listening stations see the repeater as the radio sender and retain the original 
 
 ### Using the PC and your own handheld
 
-Use **different active TX identities**. For example, set Studio to 19PD12 and the handheld to PD1TWO. A received frame whose source exactly equals the Studio TX identity is ignored as a local echo, even if it actually came from another device. A portable callsign that is only a profile alias can still be repeated. The RX diagnostic indicates when the source matches the active ID.
+Use **different active TX identities**. For example, set Studio to 19XX01 and the handheld to PD1XYZ. A received frame whose source exactly equals the Studio TX identity is ignored as a local echo, even if it actually came from another device. A portable callsign that is only a profile alias can still be repeated. The RX diagnostic indicates when the source matches the active ID.
 
 If your message appears in RX but no repeated message is sent:
 
@@ -102,7 +112,7 @@ A one-fragment-at-a-time half-duplex TX window allows a receiving Studio to retu
 - Active RX, visible tab, valid signed-in profile and appropriate radio setup are required. Hidden pages suspend server operation; stopping RX or using Stop TX disarms it. A page refresh requires deliberate re-arming.
 - RX can continue on a different device from the TX audio path where configured, but delayed packet-based replies cannot guarantee a clear RF channel.
 - Verify PTT lead-in, return to receive, levels and selectivity with a second station before leaving the station in server mode.
-- This guide describes the feature-branch implementation as of 22 December 2026. It is not a claim of unattended service availability or universal RF compatibility. The JungleBBS gateway (logging in to the BBS over radio) is a documented concept, not implemented; beacons beyond Studio HELLO and heard-list distance/reporting are planned.
+- This guide describes the feature-branch implementation as of 22 December 2026. It is not a claim of unattended service availability or universal RF compatibility. The JungleBBS gateway (JL5, logging in to the BBS over radio) has a shipped Android client and a specified gateway protocol; the live gateway/on-air test is still outstanding; beacons beyond Studio HELLO and heard-list distance/reporting are planned.
 
 [Back to overview](README.md) · [Wire format](PROTOCOL.md) · [Radio setup](hardware/README.md)
 
