@@ -51,7 +51,7 @@ The Monkey Talkie 950 Pro JL1 Edition treats JL1 the way good firmware treats a 
 - **Beacon:** periodic HELLO announcements with identity, grid and capabilities.
 - **Server mode and repeater:** a Studio station can answer pings, beacon, and repeat eligible broadcast chat. Current builds transmit the legacy `RP -- sender: message` text prefix; the published [header-relay spec](PROTOCOL.md#relay--multihop-header-relay) (original frame + RELAYED/EXT_TRAILER trailer, hop count/limit, path) is the migration target, with legacy RP staying parseable. Defaults are OFF; automatic TX is always an explicit operator choice.
 - **ENC in Studio** must match the firmware/app byte for byte (same PBKDF2 parameters, AAD, nonce rules and test vector in PROTOCOL.md) — that is the current site-side work item.
-- **JungleBBS gateway (JL5):** a home station can offer its radio as a gateway to the public BBS room over JL1 (kinds `0xB/0xC/0xD`, one-use HTTPS grants, password never on air, ENC off).
+- **JungleBBS gateway (JL5):** a home station offers a **public BBS room** over JL1 (kinds `0xB/0xC/0xD`): anyone who hears the station connects over the ether, reads the room and leaves a message — no internet, grant, login or pairing, identity is a claim, ENC off, traffic readable. See [PROTOCOL.md](PROTOCOL.md#jl5-public-room-protocol-public1).
 - **FM and SSB:** the modem fits both. A 434.750 MHz FM preset and acoustic speaker-to-microphone operation are supported alongside CAT/PTT sound-interface setups.
 
 ### On Android — chat in your pocket
@@ -116,7 +116,7 @@ JL1 is built to be implemented by others. If you write a client — web, Android
 - **Handheld profile:** short printable-ASCII broadcasts, directed auto-ACK, no sessions — the interoperable subset every client should at minimum understand.
 - **ENC:** flag `0x10`, ChaCha20-Poly1305, PBKDF2-HMAC-SHA256 (salt `JL1 payload encryption v1`, 8,192 iterations), readable callsign/grid prefix, exact AAD/nonce rules and a shared test vector — [PROTOCOL.md](PROTOCOL.md#payload-encryption-jl1-enc). Default off, with the legal warning shown at the switch.
 - **Relay:** re-send the original frame with RELAYED/EXT_TRAILER and a TLV trailer; never rewrite `src`, `dst` or the core. Directed CHAT keeps its `dst` through a repeater and the endpoint's ACK may be relayed back (a repeater never originates an ACK). Clients plot the **originator**, never the repeater — no heard entry, chat peer or PSK spot for a repeater on the strength of relaying alone. Legacy `RP --` stays parseable during migration — [PROTOCOL.md](PROTOCOL.md#relay--multihop-header-relay).
-- **BBS (JL5):** kinds `0xB/0xC/0xD`, trailer-carried ORIGIN/GATEWAY/SESSION_BINDING/ROLE (full identities incl. SSID), one-use grants, password never on air, ENC off. Grant matching must accept the visitor's `CALL-7` against the registered call or register it explicitly — never break handheld login on the SSID.
+- **BBS (JL5):** public offgrid room (`public1`): kinds `0xB/0xC/0xD`, JSON connect/welcome/cmd/resp, trailer-carried ORIGIN/GATEWAY/SESSION_BINDING/ROLE (full identities incl. SSID), **no grant/login/pairing required** (HTTPS grant flow is legacy/optional only), identity claim-only, ENC off, replies to the visitor's exact `CALL-7` — never strip the SSID. Authenticated sessions (`auth1`) are a reserved later extension. Codex work order: [CODEX-HANDOFF-ENC-RELAY.md](CODEX-HANDOFF-ENC-RELAY.md#first-for-codex-jl5-public-offgrid-bbs-room-public1--build-this).
 - **Honesty rules:** identity is a claim, not authentication; CRC detects corruption, not spoofing; received text is never executed as a command.
 
 ## Status and roadmap
@@ -125,7 +125,7 @@ JL1 is built to be implemented by others. If you write a client — web, Android
 
 **In test now:** Studio staging and two-station on-air tests; JL1 on 11 m/10 m and HF SSB reception; grid/GPS location sending; JL5 BBS live gateway/on-air test (client shipped in the app, Audio mode; Bluetooth BBS needs the specified firmware extension).
 
-**Planned, in order:** SSID identity (`CALL-7`) in firmware/app + Studio/site acceptance (spec + SSID table in PROTOCOL.md, handoff in [CODEX-HANDOFF-ENC-RELAY.md](CODEX-HANDOFF-ENC-RELAY.md)) → ENC + header-relay migration in Studio/site, originator plotting included → directed/ACK relay phase → live JL5 gateway test + Bluetooth BBS firmware extension → beacons → heard-list distance/bearing between heard beacons → possible repeater function in the handheld firmware on the same header-relay spec.
+**Planned, in order:** SSID identity (`CALL-7`) in firmware/app + Studio/site acceptance (spec + SSID table in PROTOCOL.md, handoff in [CODEX-HANDOFF-ENC-RELAY.md](CODEX-HANDOFF-ENC-RELAY.md)) → ENC + header-relay migration in Studio/site, originator plotting included → directed/ACK relay phase → live JL5 public-room gateway test + Bluetooth BBS firmware extension → beacons → heard-list distance/bearing between heard beacons → possible repeater function in the handheld firmware on the same header-relay spec.
 
 JL1 is experimental. Frequencies, presets and defaults in the clients are starting points, not allocations or permissions: listen first, and transmit only where your licence and local rules allow. Automatic transmissions need an appropriate setup and operator supervision.
 

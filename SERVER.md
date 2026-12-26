@@ -12,8 +12,10 @@
 > display during the dual-read migration. Station identity follows the
 > APRS SSID convention (`CALL-7` handheld, bare call = home/SSID 0, see
 > [PROTOCOL.md](PROTOCOL.md#identities)), and clients always plot a
-> relayed message's **originator**, never the repeater. ENC and JL5 BBS
-> behaviour are likewise specified in PROTOCOL.md. This guide will be
+> relayed message's **originator**, never the repeater. ENC and the JL5 public BBS room
+> (`public1`, no grant/login/internet required) are likewise specified
+> in PROTOCOL.md, with the gateway work order for Codex at the top of
+> CODEX-HANDOFF-ENC-RELAY.md. This guide will be
 > updated when the Studio repeater switches TX to header relay.
 
 ## Quick start
@@ -116,7 +118,7 @@ A one-fragment-at-a-time half-duplex TX window allows a receiving Studio to retu
 - Active RX, visible tab, valid signed-in profile and appropriate radio setup are required. Hidden pages suspend server operation; stopping RX or using Stop TX disarms it. A page refresh requires deliberate re-arming.
 - RX can continue on a different device from the TX audio path where configured, but delayed packet-based replies cannot guarantee a clear RF channel.
 - Verify PTT lead-in, return to receive, levels and selectivity with a second station before leaving the station in server mode.
-- This guide describes the feature-branch implementation as of 22 December 2026. It is not a claim of unattended service availability or universal RF compatibility. The JungleBBS gateway (JL5, logging in to the BBS over radio) has a shipped Android client and a specified gateway protocol; the live gateway/on-air test is still outstanding; beacons beyond Studio HELLO and heard-list distance/reporting are planned.
+- This guide describes the feature-branch implementation as of 22 December 2026. It is not a claim of unattended service availability or universal RF compatibility. The JungleBBS gateway (JL5) is a public offgrid room over radio — connect/list/read/post with no internet, grant, login or pairing (identity is a claim; PROTOCOL.md §JL5 public room protocol, Codex work order in CODEX-HANDOFF-ENC-RELAY.md); it has a shipped Android client and a specified gateway protocol, and the live gateway/on-air test is still outstanding; beacons beyond Studio HELLO and heard-list distance/reporting are planned.
 
 [Back to overview](README.md) · [Wire format](PROTOCOL.md) · [Radio setup](hardware/README.md)
 

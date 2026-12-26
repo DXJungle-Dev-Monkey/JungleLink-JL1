@@ -1028,26 +1028,41 @@ originate it:
 
 ## BBS frames (JL5)
 
-BBS-over-radio (JL5) carries a public JungleBBS room through a gateway
-station: a visitor's client talks JL1 to the gateway's radio, the
-gateway (JungleLink Studio at the home station, opt-in, one visitor at
-a time) talks to the BBS server. Everything on this link is public and
-**ENC must be off**. Authentication never puts a password on air: each
-operation uses a one-use grant fetched over HTTPS that binds account,
-session, TX identity, gateway, operation and exact command; only a
-random one-use token travels over the radio.
+BBS-over-radio (JL5) is a **public room at a gateway station**, purely
+over the ether and offgrid: anyone with JL1 who hears the station can
+connect to its gateway (e.g. `login@PD1XYZ-1`), see whose station it
+is, read the room and leave a message behind — **no internet, no
+grant, no login, no pairing**. A visitor's client talks JL1 to the
+gateway's radio; the gateway (JungleLink Studio at the home station,
+opt-in) stores the room locally and answers. Everything on this link
+is public and **ENC must be off**; commands, replies and left-behind
+messages travel readable by anyone in range, and there is no private
+mail in the public room.
+
+**Identity is a claim, not proof.** The visitor identity is whatever
+the frame header says (`PD1XYZ-7`); nothing in JL5 public mode
+authenticates it, and anyone can transmit any callsign. The room
+therefore shows authors as claimed identities, and the gateway
+protects itself with rate limits and owner moderation (below), not
+with login. An authenticated user session / pairing key is a possible
+**later** extension — the capability name `auth1` is reserved for it —
+and is explicitly **not** required, specified or built now; a gateway
+must never demand it for the public room.
+
+The older flow — a one-use grant fetched over HTTPS per operation —
+is **legacy/optional only**: a client may offer it when the user
+explicitly chooses it while online, but it is never required before
+transmitting to the public room and never a silent fallback when the
+public connect fails.
 
 Identities on this link are full identities, SSID included: a visitor
 handheld is `PD1XYZ-7` in `0xB` `src`, `0xC` `dst`, `0xD` src/dst and
 trailer ORIGIN; the gateway is its full identity or `login@CALL[-SSID]`
-service address in `dst`/`src` and trailer GATEWAY. **Grant matching
-must not break on the SSID:** the server either matches `CALL-7` to the
-registered bare `CALL` account (operator-level match, station identity
-preserved in the session/log) or registers `CALL-7` explicitly as its
-own station identity — one of the two, deliberately, or BBS login via
-the handheld fails. The grant binds the exact TX identity that will
-transmit; a grant issued for `PD1XYZ` must not silently authorise a
-different station, and vice versa, beyond that documented match.
+service address in `dst`/`src` and trailer GATEWAY. **Never strip the
+SSID:** replies and transport ACKs go to the visitor's exact identity
+(`PD1XYZ-7`, never the bare `PD1XYZ`), and `PD1XYZ`, `PD1XYZ-7` and
+`PD1XYZ-1` are different stations in heard lists, sessions, rate
+limits and stored-message authorship.
 
 | Kind | Direction | Meaning |
 | --- | --- | --- |
@@ -1062,7 +1077,7 @@ text tricks):
   ORIGIN (the visitor's full identity, e.g. `PD1XYZ-7`), GATEWAY (the
   gateway's full identity or `login@CALL[-SSID]` service address, e.g.
   `login@19XX01` / `login@19XX01-10`), SESSION_BINDING (opaque,
-  non-secret binding bytes only — never the grant token or any secret),
+  non-secret binding bytes only — never any secret),
   ROLE (bit 1 gateway / bit 2 BBS / bit 3 internet-bridge), plus
   LAST_RELAY/PATH/RX_SNR/FREQ_HZ/TIMESTAMP when a frame was relayed.
   Flags `0x20|0x40` then mean exactly what they mean for CHAT.
@@ -1079,6 +1094,130 @@ text tricks):
 - A plain repeater never relays BBS kinds; only a station acting as
   BBS gateway (ROLE bit 1/2) originates, answers or forwards them, and
   then only within its gateway session rules.
+
+### JL5 public room protocol (`public1`)
+
+The payload of `0xB`/`0xC` is one UTF-8 JSON object (`v:2` is the BBS
+payload version, not the JL1 wire version). Unknown JSON fields are
+ignored by both sides; unknown capability strings in `caps` are
+ignored, never an error. Frames are directed: visitor `0xB` goes to
+`login@CALL[-SSID]` (or the gateway's full identity), gateway `0xC`
+answers from that same address to the visitor's **exact** identity
+incl. SSID, and `0xD` transport ACKs follow the same exact
+identities. The gateway station is visible like any station: it
+announces itself with its normal HELLO/beacon under its own full
+identity, visitors plot it as the originator of its own
+welcome/response frames, and the visitor is plotted from their own
+CONNECT `src` — originator rules apply unchanged, nobody is plotted
+for relaying or answering on someone else's behalf.
+
+**Connect.** No credentials, no pairing, nothing fetched online
+first:
+
+```json
+{"v":2,"op":"connect","id":"PD1XYZ-7","gw":"PD1XYZ-1","caps":["public1"]}
+```
+
+`id` is the visitor's claimed full identity and must match the frame
+`src`; `gw` is the gateway's full identity (the station behind the
+`login@PD1XYZ-1` service address). The gateway answers on `0xC`:
+
+```json
+{"v":2,"op":"welcome","sid":"89abcdef01234567","gw":"PD1XYZ-1","station":"PD1XYZ home station","text":"Welcome to the PD1XYZ public room. LIST, READ <id>, POST <text>, MORE, BYE. Max post 240 chars.","more":false}
+```
+
+`sid` is 8 random bytes as 16 lowercase hex characters. It is only a
+session handle so commands and replies can be matched on a shared
+channel — **not authentication**: it travels in clear, anyone who
+hears it can use it, and the gateway must not treat possession of a
+`sid` as proof of identity. `station` is the human-readable station /
+owner name the visitor sees; `text` is the room banner incl. the
+house rules and limits; `more:true` means the banner continues via
+`MORE`. A welcome may carry `"caps":["public1"]` to advertise what
+the gateway speaks. If the same visitor retransmits CONNECT while
+their session is still alive (lost welcome), the gateway re-sends the
+welcome with the **same** `sid` instead of opening a second session.
+If the gateway cannot take another visitor it answers
+`{"v":2,"op":"error","code":"busy","text":"..."}` and the client
+retries later — it does not fall back to any online flow.
+
+**Commands.** One command per `0xB`, `ctr` starting at 1 and strictly
+increasing per session:
+
+```json
+{"v":2,"op":"cmd","sid":"89abcdef01234567","ctr":1,"cmd":"LIST"}
+{"v":2,"op":"cmd","sid":"89abcdef01234567","ctr":2,"cmd":"READ 12"}
+{"v":2,"op":"cmd","sid":"89abcdef01234567","ctr":3,"cmd":"POST Hello from the hill, nice station!"}
+{"v":2,"op":"cmd","sid":"89abcdef01234567","ctr":4,"cmd":"MORE"}
+{"v":2,"op":"cmd","sid":"89abcdef01234567","ctr":5,"cmd":"BYE"}
+```
+
+- `LIST` — newest left-behind messages first: id, claimed author
+  identity, and a snippet (age/time only if the gateway clock is
+  trustworthy; offgrid it may show sequence only).
+- `READ <id>` — full text of one message, with its claimed author.
+- `POST <text>` — leave a public message in the room. Stored
+  persistently by the gateway with a monotonically increasing id and
+  the claimed author identity; it survives gateway restarts and is
+  readable by later visitors. There is no subject/private-mail form:
+  everything posted is public.
+- `MORE` — next page of the previous `LIST`/`READ`/banner when its
+  response had `"more":true`; with nothing pending it answers
+  `more:false` and a short "(no more)" text.
+- `BYE` — end the session; the gateway answers a final `resp` and
+  then forgets the `sid`. A client may also just stop transmitting;
+  the idle timeout cleans up.
+
+**Responses** echo the command counter:
+
+```json
+{"v":2,"op":"resp","sid":"89abcdef01234567","ctr":1,"more":true,"text":"12 PD1ABC-7: Hello from the hill...\n11 19XX02: CQ test, anyone copy?"}
+{"v":2,"op":"resp","sid":"89abcdef01234567","ctr":3,"more":false,"text":"Posted as #13. Thanks!"}
+{"v":2,"op":"error","code":"rate_limited","text":"Please wait a minute between posts."}
+```
+
+Error codes: `rate_limited`, `too_long` (post over the gateway's
+length limit), `unknown_session` (bad/expired `sid`, or frame `src`
+not matching the session's claimed identity — the client reconnects
+with a fresh CONNECT), `busy`. Gateways may add codes (e.g.
+`bad_command`, `not_found` for a missing `READ` id); clients display
+`text` and treat unknown codes generically, never crash. An error
+response to a command carries the same `sid`/`ctr` when known.
+
+**Retransmission / idempotence.** Radio loses frames, so: an exact
+retransmission (same `sid`, same `ctr`, same `cmd`) gets the cached
+response re-sent and the command is **not executed again** — a
+retried `POST` must never post twice. A `ctr` at or below the last
+processed one with a *different* command is rejected (error, no
+execution). The client accepts a `resp` only for its current `sid`
+and the `ctr` it is waiting on; anything else is ignored. Sessions
+expire after **10 minutes idle** (operator-tunable); an expired
+session answers `unknown_session` and the client simply reconnects —
+reconnecting is free and needs no credentials.
+
+**Anti-spam and moderation (gateway, mandatory).** A public room
+with claimed identities survives on limits, not login. Operator
+tunable, with these defaults: post length max **240 characters**
+(`too_long` beyond it, limit announced in the welcome banner); post
+cooldown **60 s per claimed identity** and a daily post cap per
+identity (`rate_limited`); duplicate-text suppression; a bounded
+room (e.g. newest 200 messages kept, oldest pruned); connect/command
+rate limiting per identity; and owner moderation — delete any
+message, clear the room, block a claimed identity (knowing a block is
+only as strong as the claim: a spoofer can change callsign, so limits
+per identity plus a global post rate cap are the real defence). No
+private mail, no attachments, no executable content: message text is
+displayed, never executed. The gateway operator can switch the
+public room off entirely; a switched-off room simply does not answer
+CONNECT (or answers `busy`).
+
+**Later, reserved — not now.** Authenticated user sessions /
+pairing keys may be added as a future capability: the name `auth1`
+is reserved in `caps` for that, alongside today's `public1`. That is
+the whole reservation — no wire format, crypto or requirement is
+defined here, `public1` clients and gateways must keep working
+without it, and unknown caps are ignored so the extension can land
+without breaking the public room.
 
 ## Handheld profile
 
@@ -1205,7 +1344,7 @@ is answered by the handheld from its full identity — ACK PD1XYZ-7 →
 
 ## Security, development and versioning
 
-Radio packets are plaintext **unless** the optional ENC payload encryption above is switched on (default off; only the message words are encrypted, header and identity/grid prefix stay readable, and encrypted traffic may not be permitted on amateur/PMR/CB bands in many countries). CRCs and FEC provide error detection/correction, not source authentication; identity is a claim, not proof. Do not send credentials or secrets — in particular never a BBS password on air (JL5 uses one-use HTTPS grants, see [BBS frames](#bbs-frames-jl5)). Received text must not be executed as a command.
+Radio packets are plaintext **unless** the optional ENC payload encryption above is switched on (default off; only the message words are encrypted, header and identity/grid prefix stay readable, and encrypted traffic may not be permitted on amateur/PMR/CB bands in many countries). CRCs and FEC provide error detection/correction, not source authentication; identity is a claim, not proof. Do not send credentials or secrets — in particular never a BBS password on air (the JL5 public room needs no login at all, see [BBS frames](#bbs-frames-jl5)). Received text must not be executed as a command.
 
 The version nibble remains 1 for the present implementation. An incompatible wire or waveform change requires a new version and appropriate migration/compatibility vectors.
 
