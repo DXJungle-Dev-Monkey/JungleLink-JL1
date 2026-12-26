@@ -125,9 +125,12 @@ Examples (fictitious): `PD1XYZ` (SSID 0, home), `PD1XYZ-7` (handheld),
 JL1 adopts the APRS SSID recommendations (Bruninga's list; a convention,
 not enforced by APRS itself). Only two assignments are JL1-normative
 defaults: **SSID 0 = bare call for the primary/home station** and
-**`-7` = handheld, the Monkey Talkie default** (sourced from the
-firmware's APRS SSID setting; the operator can change it, 0–15, and 0
-means the radio sends the bare call). The rest are recommendations:
+**`-7` = handheld, the Monkey Talkie default** (JL1's own SSID
+setting in the firmware, JL1 Tool menu item 7; the operator can
+change it, 0–15, and 0 means the radio sends the bare call).
+APRS-style numbering only: the JL1 SSID is fully separate from any
+APRS decoder or APRS SSID setting on the same radio — changing one
+never touches the other. The rest are recommendations:
 JL1-specific assignments inside APRS's generic ranges are marked
 *JL1 proposal* and must not be sold as APRS standard. An operator may use
 any SSID 1–15 for any station; receivers must never infer capability,
@@ -1096,8 +1099,9 @@ transmitter.
 Handheld behaviour on the wire:
 
 - **Identity:** the handheld station is `CALL-7` by default — SSID 7
-  (handheld) from the firmware's APRS SSID setting, operator-changeable
-  0–15, where 0 sends the bare call. The full identity is used
+  (handheld) from JL1's own SSID setting in the firmware (JL1 Tool
+  menu item 7, APRS-style numbering, fully separate from the APRS
+  decoder/SSID), operator-changeable 0–15, where 0 sends the bare call. The full identity is used
   everywhere: frame `src`, text/ENC prefix, ACK source, heard/chat
   identity in the companion app. This is what stops the handheld and
   the home station colliding as duplicate callsigns.

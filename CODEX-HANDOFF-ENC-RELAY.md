@@ -27,8 +27,9 @@ identities throughout: `PD1XYZ`, `PD1XYZ-7`, `19XX01`, `19XX01-2`.
   including the shared test vector. Studio/site must match
   byte-for-byte; the vector is the contract.
 - **SSID identity is landing in the next firmware/app builds**
-  (26 December 2026): handheld station `CALL-7` by default (APRS SSID
-  7 from the firmware's APRS SSID setting, 0–15, 0 = bare call), full
+  (26 December 2026): handheld station `CALL-7` by default (APRS-style
+  SSID 7 from JL1's own firmware setting, JL1 Tool menu item 7 —
+  fully separate from the APRS decoder/SSID — 0–15, 0 = bare call), full
   identity in header/prefix/ACK/BBS/trailer, bare-call alias answering
   from `CALL-7`, originator plotting for relayed traffic. Published
   v1.0.14/v0.2.24 predate it (bare call = SSID 0). Studio/site/BBS must
