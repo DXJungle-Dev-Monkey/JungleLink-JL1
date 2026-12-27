@@ -87,6 +87,12 @@ flowchart LR
     B -->|"optional relay (header + trailer)"| D["Other listening stations"]
 ```
 
+## On-air field tests
+
+**27 December 2026 — 20 m HF USB-D (14.262 MHz):** Yaesu FT-991A transmitting to the Maasbree WebSDR in the Netherlands. Robust at a nominal 5 W decoded 9/9 broadcasts; Normal decoded 0/9 at 5 W and 0/9 at 20 W. The WebSDR audio contains the unsuccessful Normal transmissions as well. These are observations from one local path and a small sample, not a general sensitivity or range claim.
+
+[Read the field-test report, methodology and limitations](docs/field-tests/2026-12-27-20m-usb.md).
+
 ## Quick start
 
 **With a Monkey Talkie 950 Pro:** open the [web flasher](https://dxjungle-dev-monkey.github.io/Monkey-Talkie-950-Pro/), choose **JL1 Chat Edition**, flash, then MENU 0 4 7 to enable the decoder. Settings and calibration are never written by an update. PTT on the JL1 slot opens the message menu.
