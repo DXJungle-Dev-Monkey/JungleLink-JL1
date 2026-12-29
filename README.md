@@ -10,19 +10,20 @@ JungleLink (JL1) is an original digital radio protocol designed and developed by
 
 JL1 carries text, station announcements and link checks as short audio packets over ordinary radio. A browser, an Android phone, a USB sound interface or a compatible handheld can all take part on the same channel — and understand each other, because they speak exactly the same protocol.
 
-[Protocol specification](PROTOCOL.md) · [Server & repeater guide](SERVER.md) · [Radio setup](hardware/README.md) · [Changelog](CHANGELOG.md) · [Attribution](NOTICE)
+[Protocol specification](PROTOCOL.md) · [libjl1 modem library](https://github.com/DXJungle-Dev-Monkey/libjl1) · [Server & repeater guide](SERVER.md) · [Radio setup](hardware/README.md) · [Changelog](CHANGELOG.md) · [Attribution](NOTICE)
 
 **Status — 26 December 2026:** Experimental, wire version 1. JL1 is running today in three implementations (web, handheld firmware, Android), hardware-tested on the Monkey Talkie 950 Pro — including payload encryption (ENC) and the JL5 BBS client — with Studio staging and on-air tests in progress. The header-relay/multihop specification is published in [PROTOCOL.md](PROTOCOL.md#relay--multihop-header-relay) for the Studio/site repeater migration, and station identity now follows the APRS SSID convention (`CALL-7` handheld, bare call = home/SSID 0; see [PROTOCOL.md](PROTOCOL.md#identities)) — specified as the JL1 standard, landing in the next firmware/app builds, with bare-call clients fully interoperable. It is a young protocol moving fast; this page describes what is actually built, and says plainly what is not finished yet.
 
 ## The JL1 family
 
-One protocol, three clients, one home at [DX Jungle](https://dxjungle.nl):
+One protocol, three clients and one modem library, one home at [DX Jungle](https://dxjungle.nl):
 
 | Implementation | What it is | Status |
 | --- | --- | --- |
 | **[JungleLink Studio](https://dxjungle.nl/tech/junglelink-studio.html)** | Full-featured browser station on dxjungle.nl: CAT/PTT radio control, directed chat with ACK and selective-repeat ARQ, sessions, PING/PONG, beacon, repeater (legacy `RP --`, migrating to header relay), BBS gateway (JL5), server mode | Feature branch; staging and on-air tests running |
 | **[Monkey Talkie 950 Pro — JL1 Edition](https://github.com/DXJungle-Dev-Monkey/Monkey-Talkie-950-Pro)** | Custom handheld firmware with JL1 as a background decoder, like a pager: the radio stays a normal radio while JL1 listens | **JL1 Chat Edition v1.0.14 live** as the only choice in the [web flasher](https://dxjungle-dev-monkey.github.io/Monkey-Talkie-950-Pro/) |
 | **[JL1 Chat (Android)](https://dxjungle-dev-monkey.github.io/JL1-Android/)** | Chat-style mobile client in DX Jungle style, acoustic via phone speaker/microphone next to any handheld, Bluetooth companion to the Monkey Talkie (identity/key stay in the radio) | **v0.2.24 public** (GPL-3.0-or-later + backlink to dxjungle.nl), bilingual download page |
+| **[libjl1](https://github.com/DXJungle-Dev-Monkey/libjl1)** | Official standalone C modem library: the JL1 modem + protocol core with a stable C API, continuous streaming decoder (arbitrary PCM blocks, decode callback) for embedding in WSJT-X-style programs, FLDigi, SDR++, GNU Radio, Raspberry Pi and embedded hardware | **v0.1.0-alpha public** (GPL-3.0-or-later + §7(b) attribution), cross-validated with Studio both directions, CI green on Linux/Windows/ARM64 |
 
 ## What JL1 can do today
 
@@ -116,6 +117,7 @@ Compare all 38 bytes against the [reference frame](PROTOCOL.md#reference-frame).
 
 JL1 is built to be implemented by others. If you write a client — web, Android, firmware, desktop — these are the agreements that keep every station mutually intelligible:
 
+- **Embed the modem:** [libjl1](https://github.com/DXJungle-Dev-Monkey/libjl1) is the official standalone C library (stable C API, streaming 12 kHz PCM in arbitrary block sizes with a decode callback, examples for C and Python). Start there instead of reimplementing the waveform; this repository remains the normative wire specification.
 - **Wire version 1** frame format, modem parameters and payload layouts: [PROTOCOL.md](PROTOCOL.md).
 - **Station identity (SSID):** `CALL[-SSID][@QUALIFIER]`, APRS SSID 0–15, SSID 0 written as the bare call, `-7` handheld default, strict canonical validation (no `-0`, no leading zeros, nothing above `-15`). Full identity everywhere — header src/dst, text/ENC prefix, ENC AAD, ACK source, BBS frames, relay trailer (ORIGIN/LAST_RELAY/PATH/GATEWAY). Bare-call directed traffic is answered by the SSID station from its full identity (alias rule); old bare-call clients keep working. See [PROTOCOL.md](PROTOCOL.md#identities) for the SSID table (APRS meanings vs JL1 proposals for repeater/gateway/BBS).
 - **Text convention:** full identity first, grid last, GPS optional, location opt-in and off by default, parsing rules that never reject a message for a missing grid. Same formats everywhere, so a station heard by the web tool, a phone and a handheld yields the same identity, grid, distance and report.
