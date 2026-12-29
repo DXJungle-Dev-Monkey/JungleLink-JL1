@@ -2,6 +2,14 @@
 
 **JungleLink JL1 is developed by [DX Jungle](https://dxjungle.nl) (Dev-Monkey).** Its home is [dxjungle.nl](https://dxjungle.nl), where [JungleLink Studio](https://dxjungle.nl/tech/junglelink-studio.html) runs; this document is the public wire specification for every implementation — web, Android and handheld firmware alike.
 
+> **Origin**
+>
+> JungleLink (JL1)
+> Created and originally developed in 2026 by PD1TWO (Dev-Monkey), founder of DX Jungle, the Netherlands.
+> https://dxjungle.nl
+>
+> This statement records the origin of the protocol; it does not change any normative wire-format requirement in this specification. See [AUTHORS.md](AUTHORS.md) and [HISTORY.md](HISTORY.md).
+
 Wire version **1** (experimental) · Documentation updated 26 December 2026
 
 This document describes the common JL1 frame, the extended Studio profile, the handheld profile and the text conventions every client follows. A compatible frame is one payload packet passed to the audio modem; relaying, payload encryption (ENC), BBS transport, sessions and acknowledgement policies run above that boundary. See [SERVER.md](SERVER.md) for operating behaviour.

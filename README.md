@@ -10,7 +10,15 @@ JungleLink (JL1) is an original digital radio protocol designed and developed by
 
 JL1 carries text, station announcements and link checks as short audio packets over ordinary radio. A browser, an Android phone, a USB sound interface or a compatible handheld can all take part on the same channel — and understand each other, because they speak exactly the same protocol.
 
-[Protocol specification](PROTOCOL.md) · [libjl1 modem library](https://github.com/DXJungle-Dev-Monkey/libjl1) · [Server & repeater guide](SERVER.md) · [Radio setup](hardware/README.md) · [Changelog](CHANGELOG.md) · [Attribution](NOTICE)
+> **Origin**
+>
+> JungleLink (JL1)
+> Created and originally developed in 2026 by PD1TWO (Dev-Monkey), founder of DX Jungle, the Netherlands.
+> https://dxjungle.nl
+>
+> See [AUTHORS.md](AUTHORS.md) and [HISTORY.md](HISTORY.md) for the authorship record and project timeline.
+
+[Protocol specification](PROTOCOL.md) · [libjl1 modem library](https://github.com/DXJungle-Dev-Monkey/libjl1) · [Server & repeater guide](SERVER.md) · [Radio setup](hardware/README.md) · [Changelog](CHANGELOG.md) · [Attribution](NOTICE) · [Authors](AUTHORS.md) · [History](HISTORY.md)
 
 **Status — 26 December 2026:** Experimental, wire version 1. JL1 is running today in three implementations (web, handheld firmware, Android), hardware-tested on the Monkey Talkie 950 Pro — including payload encryption (ENC) and the JL5 BBS client — with Studio staging and on-air tests in progress. The header-relay/multihop specification is published in [PROTOCOL.md](PROTOCOL.md#relay--multihop-header-relay) for the Studio/site repeater migration, and station identity now follows the APRS SSID convention (`CALL-7` handheld, bare call = home/SSID 0; see [PROTOCOL.md](PROTOCOL.md#identities)) — specified as the JL1 standard, landing in the next firmware/app builds, with bare-call clients fully interoperable. It is a young protocol moving fast; this page describes what is actually built, and says plainly what is not finished yet.
 
@@ -138,6 +146,10 @@ JL1 is built to be implemented by others. If you write a client — web, Android
 JL1 is experimental. Frequencies, presets and defaults in the clients are starting points, not allocations or permissions: listen first, and transmit only where your licence and local rules allow. Automatic transmissions need an appropriate setup and operator supervision.
 
 ## Credits
+
+JungleLink (JL1)
+Created and originally developed in 2026 by PD1TWO (Dev-Monkey), founder of DX Jungle, the Netherlands.
+https://dxjungle.nl
 
 **JungleLink JL1 is developed by [DX Jungle](https://dxjungle.nl) — Dev-Monkey.** The protocol, JungleLink Studio, the Monkey Talkie JL1 Edition firmware and JL1 Chat all come from the DX Jungle project; [dxjungle.nl](https://dxjungle.nl) is its home and the place to try it, follow it and join the operators testing it on air.
 
