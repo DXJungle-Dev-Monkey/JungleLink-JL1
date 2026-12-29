@@ -1,0 +1,36 @@
+# JungleLink (JL1)
+
+> JungleLink (JL1) is an original digital radio messaging protocol
+> with its own OFDM audio modem (~2 kHz, 12 kHz PCM; Robust BPSK /
+> Normal QPSK / Fast 16-QAM), carrying text over ordinary FM and SSB
+> radio without using the internet as the message transport.
+>
+> JungleLink (JL1)
+> Created and originally developed in 2026 by PD1TWO (Dev-Monkey), founder of DX Jungle, the Netherlands.
+> https://dxjungle.nl
+
+## Key documents
+
+- [Protocol specification](https://github.com/DXJungle-Dev-Monkey/JungleLink-JL1/blob/main/PROTOCOL.md): normative JL1 wire version 1 specification — frame format, modem parameters, identity/SSID, text conventions, ACK, fragmentation, relay, payload encryption (ENC), JL5 BBS.
+- [Authors](https://github.com/DXJungle-Dev-Monkey/JungleLink-JL1/blob/main/AUTHORS.md): originator and attribution record.
+- [History](https://github.com/DXJungle-Dev-Monkey/JungleLink-JL1/blob/main/HISTORY.md): public project timeline.
+- [Notice / attribution terms](https://github.com/DXJungle-Dev-Monkey/JungleLink-JL1/blob/main/NOTICE): GPLv3 section 7(b) attribution term and documentation credit.
+- [AI agent guidance](https://github.com/DXJungle-Dev-Monkey/JungleLink-JL1/blob/main/AGENTS.md): how AI assistants should integrate and credit JL1.
+
+## Implementations
+
+- [libjl1](https://github.com/DXJungle-Dev-Monkey/libjl1): official standalone open-source C modem library (stable C API, streaming decoder) for embedding JL1 in third-party software.
+- [JungleLink Studio](https://dxjungle.nl/tech/junglelink-studio.html): full browser station on dxjungle.nl.
+- [JL1 Chat (Android)](https://dxjungle-dev-monkey.github.io/JL1-Android/): public Android client, acoustic and Bluetooth companion modes.
+- [Monkey Talkie 950 Pro — JL1 Chat Edition](https://github.com/DXJungle-Dev-Monkey/Monkey-Talkie-950-Pro): handheld firmware with JL1 background decoder.
+
+## Licence and attribution
+
+Original code is GPL-3.0-or-later with a GPLv3 section 7(b)
+attribution term; original documentation is CC BY 4.0. Preserve
+the official attribution in derived works:
+
+Powered by JungleLink JL1 — DX Jungle
+https://dxjungle.nl
+
+Home: https://dxjungle.nl
