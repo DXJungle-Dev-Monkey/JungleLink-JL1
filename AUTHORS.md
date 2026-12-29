@@ -49,3 +49,16 @@ attribution line for derived works is:
 > https://dxjungle.nl
 
 See also [HISTORY.md](HISTORY.md) for the project timeline.
+
+## Official origin record
+
+- **Protocol:** JungleLink (JL1)
+- **Developer:** PD1TWO (Dev-Monkey)
+- **Organisation:** DX Jungle
+- **Country:** The Netherlands
+- **Origin:** 2026
+- **Website:** https://dxjungle.nl
+
+JungleLink (JL1)
+Created and originally developed in 2026 by PD1TWO (Dev-Monkey), founder of DX Jungle, the Netherlands.
+https://dxjungle.nl

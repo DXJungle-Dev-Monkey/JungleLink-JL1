@@ -34,3 +34,11 @@ Powered by JungleLink JL1 — DX Jungle
 https://dxjungle.nl
 
 Home: https://dxjungle.nl
+
+Origin record:
+Protocol: JungleLink (JL1)
+Developer: PD1TWO (Dev-Monkey)
+Organisation: DX Jungle
+Country: The Netherlands
+Origin: 2026
+Website: https://dxjungle.nl
