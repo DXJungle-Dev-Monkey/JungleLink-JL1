@@ -2,14 +2,6 @@
 
 **JungleLink JL1 is developed by [DX Jungle](https://dxjungle.nl) (Dev-Monkey).** Its home is [dxjungle.nl](https://dxjungle.nl), where [JungleLink Studio](https://dxjungle.nl/tech/junglelink-studio.html) runs; this document is the public wire specification for every implementation — web, Android and handheld firmware alike.
 
-> **Origin**
->
-> JungleLink (JL1)
-> Created and originally developed in 2026 by PD1TWO (Dev-Monkey), founder of DX Jungle, the Netherlands.
-> https://dxjungle.nl
->
-> This statement records the origin of the protocol; it does not change any normative wire-format requirement in this specification. See [AUTHORS.md](AUTHORS.md) and [HISTORY.md](HISTORY.md).
-
 Wire version **1** (experimental) · Documentation updated 26 December 2026
 
 This document describes the common JL1 frame, the extended Studio profile, the handheld profile and the text conventions every client follows. A compatible frame is one payload packet passed to the audio modem; relaying, payload encryption (ENC), BBS transport, sessions and acknowledgement policies run above that boundary. See [SERVER.md](SERVER.md) for operating behaviour.
@@ -1226,6 +1218,51 @@ the whole reservation — no wire format, crypto or requirement is
 defined here, `public1` clients and gateways must keep working
 without it, and unknown caps are ignored so the extension can land
 without breaking the public room.
+
+### Connectionless public BBS (public default since 1 January 2027)
+
+The same public room is also reachable **connectionless**, and that
+is the public default: the visitor sends one normal directed JL1
+text message to the gateway identity (full `CALL-SSID` or its
+bare-call alias; app entry convention `login@CALL-SSID`) whose
+words start with `BBS` (case-insensitive, bare `BBS` = HELP), and
+the gateway answers with one to three short directed text messages.
+No CONNECT, no WELCOME transfer, no session, no per-fragment BBS
+ACKs; presentation (welcome screen, menus, formatting, caching)
+lives in the client. The connected `public1` mode above remains
+the optional reliable-transfer mode. Both modes share one room:
+posts, persistence, anti-spam and moderation are common, and a post
+from either mode is visible in both. ENC off, identity claim-only,
+answers to the sender's exact identity incl. SSID — never strip
+the SSID. No firmware or wire-protocol change: commands and answers
+are ordinary directed JL1 text messages.
+
+| Command | Answer |
+|---|---|
+| `BBS HELP` | `BBS HELP LIST READ <id> POST <txt> USERS INFO NEXT PREV` |
+| `BBS LIST` | Page 1, newest first, max 5: `#<id> <call>: <text>` lines, plus `BBS page <p>/<t> NEXT/PREV` only when more pages exist; empty room: `BBS empty - POST <txt>` |
+| `BBS NEXT` / `BBS PREV` | Next/previous LIST page, paging state per sender |
+| `BBS READ <id>` | `BBS #<id> <call>: <full text>` |
+| `BBS POST <text>` | `BBS posted #<id>` |
+| `BBS USERS` | `BBS users: <recently active calls>` (connectionless + connected) |
+| `BBS INFO` | `BBS <station> posts=<n> users=<n> connectionless` |
+| anything else | `BBS error <reason>` |
+
+Every answer message starts with `BBS ` except LIST post lines
+(`#<id> <call>: <text>`); each stays within the normal JL1 text
+limit and a command gets at most ~3 answer messages (READ of a
+long connected-mode post may take more, to keep the full text).
+Retries are deduped — same sender + message-ID (any command) and
+same sender + identical POST text within the dedupe window
+(reference 120 s) re-send the cached answer without re-executing,
+so a retried POST never posts twice; identical-text dedupe is
+POST-only, since repeated LIST/NEXT/PREV is refresh/paging.
+Answers go through the TX queue with listen-before-talk plus a
+turnaround delay; BBS commands and answers are never repeated and
+a gateway never answers its own messages. Reference implementation:
+JL1 Repeater connectionless mode + JL1 Chat connectionless default
+(1 January 2027); server work order for the home station:
+[CODEX-HANDOFF-BBS-CONNECTIONLESS.md](CODEX-HANDOFF-BBS-CONNECTIONLESS.md).
 
 ## Handheld profile
 
