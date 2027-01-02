@@ -1,0 +1,34 @@
+{
+  "title": "JungleLink (JL1): Digital Radio Messaging Protocol and Reference Codec",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "PD1TWO, Dev-Monkey",
+      "affiliation": "DX Jungle, Netherlands"
+    }
+  ],
+  "description": "<p>Public wire specification and reference codec for JungleLink (JL1), an experimental digital radio messaging protocol for text and data over FM and SSB radio without internet message transport. It describes the OFDM-like audio modem, frame format, addressing, fragmentation, acknowledgements and relaying.</p><p><strong>JungleLink (JL1) was created and originally developed in 2026 by PD1TWO (Dev-Monkey), founder of DX Jungle, the Netherlands.</strong> Official project website: <a href=\"https://dxjungle.nl\">https://dxjungle.nl</a>.</p><p>The original Python code is GPL-3.0-or-later with the attribution term in NOTICE; original documentation and graphics are CC BY 4.0. See LICENSE, NOTICE and README.md for the component-specific terms. Third-party contributions and independent implementations retain their respective authorship and licences.</p>",
+  "access_right": "open",
+  "license": "gpl-3.0-or-later",
+  "language": "eng",
+  "keywords": [
+    "JungleLink",
+    "JL1",
+    "DX Jungle",
+    "amateur radio",
+    "digital radio",
+    "radio messaging",
+    "OFDM",
+    "software-defined radio"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://dxjungle.nl",
+      "relation": "references"
+    },
+    {
+      "identifier": "https://github.com/DXJungle-Dev-Monkey/libjl1",
+      "relation": "references"
+    }
+  ]
+}
