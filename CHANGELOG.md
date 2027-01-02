@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.1.0 — 2027-01-02
+
+First regular release of the JungleLink (JL1) protocol
+specification and Python reference codec: a tested, citable
+snapshot of JL1 wire version 1 as running today in JungleLink
+Studio, Monkey Talkie 950 Pro firmware, JL1 Chat for Android
+and libjl1. The specification remains marked experimental;
+this release does not freeze the protocol. Wire compatibility
+with existing JL1 stations is unchanged. Citation and archive
+metadata added (CITATION.cff, .zenodo.json, version 0.1.0).
+Tests: 14 Python unit tests passing
+(`python3 -m unittest test_jl1 test_jl5_public`).
+
+
 ## Documentation update — 2026-12-26
 
 - PROTOCOL.md: **JL5 is a public offgrid BBS room (`public1`)** — connect/list/read/post/more/bye over `0xB/0xC/0xD` JSON, purely over the ether: **no internet, HTTPS grant, login or pairing required** (grant flow demoted to legacy/optional, never a silent fallback), identity claim-only (`CALL-7` exact, never stripped), persistent left-behind messages, anti-spam/moderation defaults, retransmission idempotence, `auth1` reserved as a later authenticated-session extension. This supersedes the grant-matching requirement noted below. CODEX-HANDOFF-ENC-RELAY.md gained a "FIRST for Codex" work order with exact flow, migration from the grant flow and acceptance criteria; README.md/SERVER.md made consistent; `test_jl5_public.py` validates the spec's JSON examples.
